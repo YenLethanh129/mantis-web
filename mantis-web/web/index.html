@@ -427,7 +427,7 @@
             <thead>
               <tr>
                 <th>Site</th><th>Mantis</th><th>Loại</th>
-                <th>Ngày bắt đầu</th><th>Ngày kết thúc</th><th>Status</th><th>M/D tuần / Tổng M/D</th>
+                <th>Ngày bắt đầu</th><th>Ngày kết thúc</th><th>Status</th><th>M/D tổng</th>
               </tr>
             </thead>
             <tbody id="week-entries"></tbody>
@@ -453,7 +453,7 @@
             <thead>
               <tr>
                 <th>Site</th><th>Mantis</th><th>Loại</th>
-                <th>Ngày bắt đầu</th><th>Ngày kết thúc</th><th>Status</th><th>M/D tuần / Tổng M/D</th>
+                <th>Ngày bắt đầu</th><th>Ngày kết thúc</th><th>Status</th><th>M/D tổng</th>
               </tr>
             </thead>
             <tbody id="mantis-entries"></tbody>
@@ -512,7 +512,21 @@
 
     <script>
       const STATUS_LIST = ['New', 'In Progress', 'Resolved'];
-      const MANTIS_TYPE_LIST = ['PROJECT', 'DEFECT', 'QUESTION', 'ENHANCEMENT', 'CHANGE_REQUEST'];
+      const MANTIS_TYPE_LIST = ['Project', 'Defect', 'Question', 'Enhancement', 'Change Request', 'Incident'];
+      const MANTIS_TYPE_LABELS = {
+        PROJECT: 'Project',
+        DEFECT: 'Defect',
+        QUESTION: 'Question',
+        ENHANCEMENT: 'Enhancement',
+        CHANGE_REQUEST: 'Change Request',
+        INCIDENT: 'Incident',
+      };
+
+      function mantisTypeLabel(value) {
+        if (!value) return '';
+        const normalized = String(value).trim().toUpperCase().replace(/[\\s-]+/g, '_');
+        return MANTIS_TYPE_LABELS[normalized] || String(value);
+      }
       const dateInput = document.querySelector('#work-date');
       const entriesEl = document.querySelector('#entries');
       const totalEl = document.querySelector('#day-total');
@@ -998,7 +1012,7 @@
             const cells = [
               td(entry.site || ''),
               td(entry.summary || '-'),
-              td(entry.type || ''),
+              td(mantisTypeLabel(entry.type)),
               td(entry.start_date || ''),
               td(entry.status === 'Resolved' ? (entry.fixed_date || '') : ''),
               td(entry.status || ''),
@@ -1047,13 +1061,13 @@
             tr.append(
               td(mantis.site_code || ''),
               td(mantis.summary || '-'),
-              td(mantis.type || ''),
+              td(mantisTypeLabel(mantis.type)),
               td(mantis.start_date || ''),
               td(mantis.status === 'Resolved' ? (mantis.fixed_date || '') : ''),
               td(mantis.status || ''),
-              td(`${Number(mantis.md_week).toFixed(2)} / ${Number(mantis.md_total).toFixed(2)}`),
+              td(Number(mantis.md_total).toFixed(2)),
             );
-            ['Site', 'Mantis', 'Loại', 'Ngày bắt đầu', 'Ngày kết thúc', 'Status', 'M/D tuần / Tổng M/D']
+            ['Site', 'Mantis', 'Loại', 'Ngày bắt đầu', 'Ngày kết thúc', 'Status', 'M/D tổng']
               .forEach((label, index) => { tr.children[index].dataset.label = label; });
             tbody.append(tr);
           }

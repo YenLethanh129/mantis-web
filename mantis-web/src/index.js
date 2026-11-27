@@ -100,7 +100,10 @@ app.get('/api/mantis', async c => {
     d.setUTCDate(d.getUTCDate() + 6);
     weekEnd = d.toISOString().slice(0, 10);
   }
-  const sql = `SELECT v.*,
+  const sql = `SELECT v.id, v.site_id, v.mantis_id, v.summary, v.url, v.type, v.priority,
+    v.severity, v.expect_date, v.status,
+    COALESCE(v.start_date, (SELECT MIN(w2.work_date) FROM work_log w2 WHERE w2.mantis_pk=v.id)) AS start_date,
+    v.fixed_date, v.update_time, v.site_code, v.md_total,
     ${day
       ? `ROUND(COALESCE((SELECT SUM(w.md) FROM work_log w WHERE w.mantis_pk=v.id AND w.work_date=?),0),2)`
       : `0`}
@@ -140,7 +143,10 @@ app.get('/api/mantis/:id', async c => {
     end = d.toISOString().slice(0, 10);
   }
   const row = await c.env.DB.prepare(
-    `SELECT v.*,
+    `SELECT v.id, v.site_id, v.mantis_id, v.summary, v.url, v.type, v.priority,
+      v.severity, v.expect_date, v.status,
+      COALESCE(v.start_date, (SELECT MIN(w2.work_date) FROM work_log w2 WHERE w2.mantis_pk=v.id)) AS start_date,
+      v.fixed_date, v.update_time, v.site_code, v.md_total,
       ROUND(COALESCE((SELECT SUM(w.md) FROM work_log w WHERE w.mantis_pk=v.id ${day ? 'AND w.work_date=?' : 'AND 0'}),0),2) AS md_day,
       ROUND(COALESCE((SELECT SUM(w.md) FROM work_log w WHERE w.mantis_pk=v.id ${end ? 'AND w.work_date BETWEEN ? AND ?' : 'AND 0'}),0),2) AS md_week
      FROM v_mantis_md v WHERE v.id=?`
