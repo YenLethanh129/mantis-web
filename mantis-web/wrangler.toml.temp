@@ -1,0 +1,19 @@
+name = "mantis-web"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mantis-db"
+database_id = "123-456-789"
+migrations_dir = "migrations"
+
+[assets]
+directory = "./web"
+binding = "ASSETS"
+
+[[routes]]
+pattern = "mantis.com"
+custom_domain = true

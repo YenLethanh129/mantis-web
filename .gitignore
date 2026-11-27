@@ -1,0 +1,11 @@
+node_modules/
+mantis-web/.wrangler/
+mantis-web/wrangler.toml
+mantis-web/*.toml
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.log
+*.csv
+mantis-web/docs/
