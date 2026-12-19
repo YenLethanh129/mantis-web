@@ -24,40 +24,84 @@
 
       button, input, select { font: inherit; }
 
-      .page { width: min(1280px, calc(100% - 32px)); margin: 24px auto; }
+      html, body { height: 100%; }
 
-      .eyebrow {
-        margin: 0 0 9px;
-        color: var(--blue);
-        font-size: 12px;
-        font-weight: 750;
-        letter-spacing: .12em;
-        text-transform: uppercase;
+      .app {
+        display: grid;
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr);
+        height: 100vh;
+        height: 100dvh;
       }
 
-      h1 { margin: 0; font-size: 26px; letter-spacing: -.025em; }
-
-      .subtitle { margin: 6px 0 16px; color: var(--muted); font-size: 14px; }
-      .view-tabs {
+      /* Thanh tiêu đề + tab menu */
+      .titlebar {
         display: flex;
-        gap: 6px;
-        margin-bottom: 10px;
-      }
-      .view-tab {
-        min-height: 34px;
-        padding: 0 12px;
-        border: 1px solid var(--line);
-        border-radius: 5px;
-        background: #fff;
-        color: #67758c;
-        cursor: pointer;
-        font-weight: 700;
-      }
-      .view-tab.active {
-        border-color: #315ee8;
-        background: #315ee8;
+        align-items: center;
+        gap: 10px;
+        height: 36px;
+        padding: 0 14px;
+        background: #234bc4;
         color: #fff;
+        user-select: none;
       }
+      .app-icon { width: 18px; height: 18px; }
+      .app-title { font-size: 14px; font-weight: 700; }
+      .app-subtitle { font-size: 12px; opacity: .75; }
+
+      .ribbon-tabs { display: flex; gap: 2px; padding: 0 8px; background: #234bc4; }
+      .ribbon-tab {
+        min-height: 32px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 5px 5px 0 0;
+        background: transparent;
+        color: rgb(255 255 255 / 85%);
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .ribbon-tab:hover { background: rgb(255 255 255 / 12%); color: #fff; }
+      .ribbon-tab.active { background: #fafbfd; color: #234bc4; }
+      .ribbon-tab:focus-visible { outline: 2px solid #9db4ff; outline-offset: -3px; }
+
+      /* Ribbon */
+      .ribbon { background: #fafbfd; border-bottom: 1px solid var(--line); box-shadow: 0 1px 3px rgb(22 43 77 / 6%); }
+      .ribbon-panel { display: flex; align-items: stretch; min-height: 90px; padding: 6px 6px 0; overflow-x: auto; }
+      .ribbon-group { display: flex; flex: none; flex-direction: column; padding: 0 10px; border-right: 1px solid var(--line); }
+      .ribbon-group:last-child { border-right: 0; }
+      .ribbon-group-body { display: flex; flex: 1; align-items: center; gap: 4px; }
+      .ribbon-group-label { padding: 3px 0 5px; color: var(--muted); font-size: 11px; text-align: center; white-space: nowrap; }
+
+      .rb-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: transparent;
+        color: #2c3a52;
+        cursor: pointer;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .rb-btn:hover { border-color: #d3defd; background: #eaf0ff; }
+      .rb-btn:active { background: #dbe5ff; }
+      .rb-btn:disabled { cursor: wait; opacity: .55; }
+      .rb-btn svg { flex: none; width: 18px; height: 18px; }
+      .rb-large { flex-direction: column; gap: 4px; min-width: 56px; height: 60px; padding: 4px 8px; }
+      .rb-large svg { width: 24px; height: 24px; color: var(--blue); }
+      .rb-small { min-width: 30px; height: 32px; padding: 0 7px; }
+      .rb-primary { font-weight: 700; }
+      .ribbon input[type="date"] { width: 150px; }
+      .ribbon-search { position: relative; display: block; }
+      .ribbon-search svg { position: absolute; top: 50%; left: 8px; width: 16px; height: 16px; color: var(--muted); transform: translateY(-50%); pointer-events: none; }
+      .ribbon-search input { width: 260px; padding-left: 30px; }
+
+      /* Vùng làm việc */
+      .workspace { display: flex; flex-direction: column; min-height: 0; padding: 10px; }
+      .workspace > .card { display: flex; flex: 1; flex-direction: column; min-height: 0; }
       [hidden] { display: none !important; }
 
       .card {
@@ -66,15 +110,6 @@
         border-radius: 5px;
         background: #fff;
         box-shadow: 0 4px 14px rgb(22 43 77 / 4%);
-      }
-
-      .toolbar {
-        display: flex;
-        align-items: end;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 14px 16px;
-        border-bottom: 1px solid var(--line);
       }
 
       .field-label, th {
@@ -87,28 +122,35 @@
 
       .date-field { display: grid; gap: 9px; }
 
+      /* Ô nhập & combobox kiểu Windows/Office */
       input, select {
         width: 100%;
-        min-height: 32px;
-        padding: 3px;
-        border: 1px solid #d8dfeb;
-        border-radius: 5px;
+        height: 26px;
+        min-height: 26px;
+        padding: 2px 6px;
+        border: 1px solid #c4cbd8;
+        border-radius: 2px;
         outline: none;
-        background: #fff;
+        background-color: #fff;
         color: #17243b;
-        transition: border-color .15s, box-shadow .15s;
+        font-size: 13px;
+        transition: border-color .1s;
       }
-
-      input:focus, select:focus {
-        border-color: #7795f2;
-        box-shadow: 0 0 0 3px rgb(49 94 232 / 12%);
+      select {
+        appearance: none;
+        padding-right: 26px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='24' viewBox='0 0 22 24'%3E%3Cpath d='M0.5 5v14' stroke='%23dde2ea'/%3E%3Cpath d='M7.5 10.5l3.5 3.5 3.5-3.5' fill='none' stroke='%23596579' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0 center;
+        background-size: 22px 24px;
+        cursor: default;
       }
+      input:hover, select:hover { border-color: #8a96ab; }
+      input:focus, select:focus { border-color: var(--blue); box-shadow: inset 0 -1px 0 var(--blue); }
+      input:disabled, select:disabled { border-color: #dde2ea; background-color: #f5f7fa; color: #929caf; }
+      input[type="search"] { appearance: none; }
 
-      input:disabled, select:disabled { background: #f5f7fa; color: #929caf; }
-
-      input[type="date"] { width: 190px; }
-
-      .add-button, .save-button, .remove-button {
+      .save-button, .remove-button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -116,23 +158,8 @@
         cursor: pointer;
       }
 
-      .add-button {
-        min-height: 32px;
-        gap: 8px;
-        padding: 0 8px;
-        border: 1px solid #d9e2ff;
-        border-radius: 5px;
-        background: #f5f7ff;
-        color: var(--blue);
-        font-size: 14px;
-        font-weight: 700;
-      }
-
-      .add-button:hover { background: #edf1ff; }
-      .add-button svg { width: 17px; height: 17px; }
-      .toolbar-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-
-      .table-wrap { overflow-x: auto; }
+      .table-wrap { flex: 1; min-height: 0; overflow: auto; }
+      thead th { position: sticky; top: 0; z-index: 1; box-shadow: inset 0 -1px 0 var(--line); }
 
       table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
       th { padding: 3px; background: #fafbfd; text-align: center; }
@@ -192,7 +219,7 @@
         background: #fff;
         box-shadow: 0 12px 28px rgb(22 43 77 / 14%);
       }
-      .mantis-search { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+      .mantis-search { height: 32px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
       .mantis-results { max-height: 220px; overflow-y: auto; }
       .mantis-result {
         width: 100%;
@@ -206,6 +233,11 @@
         text-align: left;
       }
       .mantis-result:hover { background: #f5f7ff; }
+      #mantis-entries tr[data-id] { cursor: default; }
+      #mantis-entries tr.selected, #mantis-entries tr.selected:hover { background: #e3eaff; box-shadow: inset 3px 0 0 var(--blue); }
+      .copyable { cursor: pointer; border-radius: 2px; transition: background-color .2s; }
+      .copyable:hover { color: var(--blue); text-decoration: underline dotted; text-underline-offset: 3px; }
+      .copyable.copied { background-color: #dff3e6; }
       .mantis-empty { padding: 10px 9px; color: var(--muted); font-size: 13px; }
 
       .remove-button {
@@ -221,8 +253,8 @@
       .hours-select { max-width: none; }
       .status-select { min-width: 0; }
 
-      #day-table th:nth-child(1), #day-table td:nth-child(1) { width: 10%; }
-      #day-table th:nth-child(2), #day-table td:nth-child(2) { width: 43%; }
+      #day-table th:nth-child(1), #day-table td:nth-child(1) { width: 7.5%; }
+      #day-table th:nth-child(2), #day-table td:nth-child(2) { width: 45.5%; }
       #day-table th:nth-child(3), #day-table td:nth-child(3) { width: 4%; }
       #day-table th:nth-child(4), #day-table td:nth-child(4) { width: 10%; }
       #day-table th:nth-child(5), #day-table td:nth-child(5) { width: 13%; }
@@ -243,20 +275,6 @@
       #mantis-table th:nth-child(6), #mantis-table td:nth-child(6) { width: 7.5%; }
       #mantis-table th:nth-child(7), #mantis-table td:nth-child(7) { width: 12.5%; }
 
-      .footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 12px 16px;
-        border-top: 1px solid var(--line);
-      }
-
-      .total { display: flex; align-items: baseline; gap: 10px; }
-      .total-label { color: #67758c; font-size: 14px; font-weight: 600; }
-      .total-value { color: #17243b; font-size: 20px; font-weight: 750; letter-spacing: -.03em; }
-      .total-unit { color: var(--muted); font-size: 13px; }
-
       .save-button {
         min-width: 132px;
         min-height: 38px;
@@ -272,71 +290,113 @@
       .save-button:hover { background: #244ed0; }
       .save-button:disabled { cursor: wait; opacity: .65; }
 
-      .notice { min-height: 22px; margin: 12px 2px 0; color: var(--muted); font-size: 13px; }
-      .notice.error { color: #bf3543; }
-      .notice.success { color: #268453; }
+      /* Status bar */
+      .statusbar {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        min-height: 56px;
+        padding: 0 18px;
+        border-top: 1px solid var(--line);
+        background: #eef2f8;
+        color: #44516a;
+        font-size: 14px;
+      }
+      .notice { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .notice.error { color: #bf3543; font-weight: 600; }
+      .notice.success { color: #268453; font-weight: 600; }
+      .dirty-status { color: #b7791f; font-weight: 700; white-space: nowrap; }
+      .status-total { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+      .status-total strong { color: #17243b; font-size: 20px; }
       .empty-row td { padding: 16px 12px; color: var(--muted); text-align: center; }
 
-      .exports {
+      /* Hộp thoại kiểu desktop */
+      dialog.win-dialog {
+        width: min(520px, calc(100% - 24px));
+        max-height: calc(100vh - 24px);
+        padding: 0;
+        overflow: auto;
+        border: 1px solid #9aa6bb;
+        border-radius: 4px;
+        background: #fff;
+        color: #17243b;
+        box-shadow: 0 10px 32px rgb(22 43 77 / 28%);
+      }
+      dialog.win-dialog::backdrop { background: rgb(20 30 48 / 28%); }
+      .win-titlebar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
-        margin-top: 10px;
-        padding: 12px 14px;
-        border: 1px solid var(--line);
-        border-radius: 5px;
-        background: #fff;
+        height: 32px;
+        padding: 0 0 0 12px;
+        background: #234bc4;
+        color: #fff;
+        user-select: none;
       }
-
-      .exports-title { margin: 0; font-size: 14px; font-weight: 700; }
-      .exports-hint { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
-      .export-controls { display: flex; align-items: end; gap: 10px; }
-      .week-field { display: grid; gap: 7px; color: #67758c; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-      .week-field input { min-height: 40px; }
-
-      .export-button {
-        min-height: 36px;
-        padding: 0 11px;
-        border: 1px solid #d9e2ff;
-        border-radius: 5px;
-        background: #f5f7ff;
-        color: var(--blue);
+      .win-titlebar h2 { margin: 0; font-size: 13px; font-weight: 600; }
+      .win-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 32px;
+        border: 0;
+        background: transparent;
+        color: #fff;
+        cursor: pointer;
+      }
+      .win-close:hover { background: #c42b1c; }
+      .win-close svg { width: 14px; height: 14px; }
+      .win-body {
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr);
+        align-items: center;
+        gap: 8px 12px;
+        padding: 16px;
+        font-size: 13px;
+      }
+      .win-body label { color: #2c3a52; text-align: right; }
+      .win-body .req { color: #c33b45; }
+      .win-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 10px 16px;
+        border-top: 1px solid var(--line);
+        background: #f3f5f9;
+      }
+      .win-btn {
+        min-width: 80px;
+        height: 28px;
+        padding: 0 12px;
+        border: 1px solid #b9c2d1;
+        border-radius: 3px;
+        background: #fff;
+        color: #17243b;
         cursor: pointer;
         font-size: 13px;
-        font-weight: 700;
       }
-
-      .export-button:hover { background: #edf1ff; }
-
-      dialog {
-        width: min(460px, calc(100% - 32px));
-        max-height: min(85vh, 700px);
-        padding: 0;
-        overflow: auto;
-        border: 1px solid var(--line);
-        border-radius: 5px;
-        color: #17243b;
-        box-shadow: 0 16px 50px rgb(22 43 77 / 18%);
-      }
-
-      dialog::backdrop { background: rgb(20 30 48 / 45%); backdrop-filter: blur(2px); }
-      .dialog-form { display: grid; gap: 10px; padding: 16px; }
-      .dialog-heading { margin: 0; font-size: 17px; letter-spacing: -.02em; }
-      .dialog-field { display: grid; gap: 7px; color: #67758c; font-size: 12px; font-weight: 700; }
-      .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
-      .dialog-cancel { min-height: 40px; padding: 0 14px; border: 1px solid var(--line);       border-radius: 5px; background: #fff; color: #536178; cursor: pointer; }
+      .win-btn:hover { border-color: #8a96ab; background: #f5f7fb; }
+      .win-btn.win-primary { border-color: #234bc4; background: var(--blue); color: #fff; font-weight: 600; }
+      .win-btn.win-primary:hover { background: #244ed0; }
+      .win-btn:disabled { cursor: wait; opacity: .6; }
+      .win-btn:focus-visible, .win-close:focus-visible { outline: 2px solid #17243b; outline-offset: 1px; }
 
       @media (max-width: 720px) {
-        .page { width: min(100% - 16px, 1280px); margin: 16px auto; }
-        .toolbar, .footer { padding: 12px; }
-        .toolbar { align-items: flex-start; flex-direction: column; }
-        .toolbar-actions { width: 100%; justify-content: flex-start; }
-        .exports { align-items: stretch; flex-direction: column; }
-        .export-controls { flex-wrap: wrap; }
+        body { overflow: auto; }
+        .app { height: auto; min-height: 100vh; }
+        .app-subtitle { display: none; }
+        .ribbon-panel { min-height: 0; padding: 4px; }
+        .ribbon-group { padding: 0 6px; }
+        .ribbon-group-body { padding: 2px 0 4px; }
+        .ribbon-group-label { display: none; }
+        .rb-large { height: 38px; min-width: 38px; padding: 0 8px; }
+        .rb-large .rb-label { display: none; }
+        .workspace { padding: 8px; }
+        .statusbar { position: sticky; bottom: 0; }
+        .win-body { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+        .win-body label { margin-top: 6px; text-align: left; }
         th, td { padding: 3px; }
-        th:first-child, td:first-child { padding-left: 3px; }
-        th:last-child, td:last-child { padding-right: 3px; }
         .table-wrap { overflow: visible; }
         table, tbody, tr, td { display: block; width: 100%; }
         thead { display: none; }
@@ -349,81 +409,113 @@
         td[data-label]::before { content: attr(data-label); display: block; margin: 0 0 7px; color: #67758c; font-size: 11px; font-weight: 700; text-transform: uppercase; }
         .mantis-controls { grid-template-columns: minmax(0, 1fr); }
         .hours-select, .status-select { max-width: none; min-width: 0; }
+        #day-table td:nth-child(n), #week-table td:nth-child(n), #mantis-table td:nth-child(n) { width: auto; }
       }
 
       @media (max-width: 460px) {
-        .toolbar, .footer { align-items: stretch; flex-direction: column; }
-        input[type="date"] { width: 100%; }
-        .add-button, .save-button { width: 100%; }
-        .export-controls { align-items: stretch; flex-direction: column; }
-        .export-button { width: 100%; }
-        .footer { gap: 16px; }
+        .ribbon input[type="date"] { width: 132px; }
+        .ribbon-search input { width: 170px; }
+        .statusbar { flex-wrap: wrap; gap: 4px 12px; padding: 4px 10px; }
       }
     </style>
   </head>
   <body>
-    <main class="page">
-      <p class="eyebrow">Mantis work log</p>
-      <h1>Ghi nhận công việc</h1>
-      <p class="subtitle">Chọn ngày và cập nhật số giờ đã làm cho từng Mantis.</p>
-
-      <div class="view-tabs" role="tablist" aria-label="Chế độ xem">
-        <button id="day-tab" class="view-tab active" type="button" role="tab" aria-selected="true">Ngày</button>
-        <button id="week-tab" class="view-tab" type="button" role="tab" aria-selected="false">Tuần</button>
-        <button id="mantis-tab" class="view-tab" type="button" role="tab" aria-selected="false">Mantis</button>
-      </div>
-      <section id="day-view" class="card" aria-label="Nhập thời gian làm việc">
-        <div class="toolbar">
-          <label class="date-field">
-            <span class="field-label">Ngày làm việc</span>
-            <input id="work-date" type="date" aria-label="Chọn ngày làm việc">
-          </label>
-          <div class="toolbar-actions">
-            <button id="add-site" class="add-button" type="button" title="Thêm site" aria-label="Thêm site">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V7l8-4 8 4v13M2 20h20M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 20v-3h4v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Site
-            </button>
-            <button id="add-mantis" class="add-button" type="button" title="Thêm Mantis" aria-label="Thêm Mantis">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              Mantis
-            </button>
-            <button id="add-row" class="add-button" type="button" title="Thêm dòng giờ" aria-label="Thêm dòng">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              Dòng giờ
-            </button>
+    <div class="app">
+      <header class="titlebar">
+        <span class="app-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-14v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="app-title">Ghi nhận công việc</span>
+        <span class="app-subtitle">Mantis work log</span>
+      </header>
+      <nav class="ribbon-tabs" role="tablist" aria-label="Chế độ xem">
+        <button id="day-tab" class="ribbon-tab active" type="button" role="tab" aria-selected="true" aria-controls="day-view">Ngày</button>
+        <button id="week-tab" class="ribbon-tab" type="button" role="tab" aria-selected="false" aria-controls="week-view" tabindex="-1">Tuần</button>
+        <button id="mantis-tab" class="ribbon-tab" type="button" role="tab" aria-selected="false" aria-controls="mantis-view" tabindex="-1">Mantis</button>
+      </nav>
+      <div class="ribbon">
+        <div class="ribbon-panel" data-view="day" role="toolbar" aria-label="Công cụ tab Ngày">
+          <div class="ribbon-group">
+            <div class="ribbon-group-body">
+              <button id="day-prev" class="rb-btn rb-small" type="button" title="Ngày trước" aria-label="Ngày trước"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <input id="work-date" type="date" aria-label="Chọn ngày làm việc">
+              <button id="day-next" class="rb-btn rb-small" type="button" title="Ngày sau" aria-label="Ngày sau"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button id="day-today" class="rb-btn rb-small" type="button">Hôm nay</button>
+            </div>
+            <div class="ribbon-group-label">Ngày làm việc</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="ribbon-group-body">
+              <button id="add-site" class="rb-btn rb-large" type="button" data-action="add-site" title="Site" aria-label="Site"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V7l8-4 8 4v13M2 20h20M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 20v-3h4v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Site</span></button>
+              <button id="add-mantis" class="rb-btn rb-large" type="button" data-action="add-mantis" title="Mantis" aria-label="Mantis"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Mantis</span></button>
+              <button id="add-row" class="rb-btn rb-large" type="button" title="Dòng giờ" aria-label="Dòng giờ"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h6M18 14v6M15 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Dòng giờ</span></button>
+            </div>
+            <div class="ribbon-group-label">Thêm</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="ribbon-group-body">
+              <button id="save" class="rb-btn rb-large rb-primary" type="button" title="Lưu (Ctrl+S)" aria-label="Lưu (Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4h1Zm2 0v6h10V4M8 20v-7h8v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Lưu (Ctrl+S)</span></button>
+            </div>
+            <div class="ribbon-group-label">Lưu</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="ribbon-group-body">
+              <button id="export-daily" class="rb-btn rb-large" type="button" title="Daily CSV" aria-label="Daily CSV"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Daily CSV</span></button>
+            </div>
+            <div class="ribbon-group-label">Xuất CSV</div>
           </div>
         </div>
-
-        <div class="table-wrap">
-          <table id="day-table">
+        <div class="ribbon-panel" data-view="week" role="toolbar" aria-label="Công cụ tab Tuần" hidden>
+          <div class="ribbon-group">
+            <div class="ribbon-group-body">
+              <button id="week-prev" class="rb-btn rb-small" type="button" title="Tuần trước" aria-label="Tuần trước"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <input id="work-week" type="date" aria-label="Chọn ngày trong tuần">
+              <button id="week-next" class="rb-btn rb-small" type="button" title="Tuần sau" aria-label="Tuần sau"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button id="week-this" class="rb-btn rb-small" type="button">Tuần này</button>
+            </div>
+            <div class="ribbon-group-label">Tuần (bắt đầu thứ Hai)</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="ribbon-group-body">
+              <button id="export-weekly" class="rb-btn rb-large" type="button" title="Weekly CSV" aria-label="Weekly CSV"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Weekly CSV</span></button>
+            </div>
+            <div class="ribbon-group-label">Xuất CSV</div>
+          </div>
+        </div>
+        <div class="ribbon-panel" data-view="mantis" role="toolbar" aria-label="Công cụ tab Mantis" hidden>
+          <div class="ribbon-group">
+            <div class="ribbon-group-body">
+              <label class="ribbon-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 2-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><input id="mantis-search" type="search" placeholder="Mantis ID" aria-label="Tìm theo Mantis ID"></label>
+            </div>
+            <div class="ribbon-group-label">Tìm Mantis</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="ribbon-group-body">
+              <button class="rb-btn rb-large" type="button" data-action="add-site" title="Site" aria-label="Site"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V7l8-4 8 4v13M2 20h20M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 20v-3h4v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Site</span></button>
+              <button class="rb-btn rb-large" type="button" data-action="add-mantis" title="Mantis" aria-label="Mantis"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Mantis</span></button>
+            </div>
+            <div class="ribbon-group-label">Thêm</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="ribbon-group-body">
+              <button id="edit-mantis" class="rb-btn rb-large" type="button" title="Sửa Mantis đang chọn (Enter / double-click)" aria-label="Sửa Mantis" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.7 5.3l4 4M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Sửa</span></button>
+            </div>
+            <div class="ribbon-group-label">Chỉnh sửa</div>
+          </div>
+        </div>
+      </div>
+      <main class="workspace">
+        <section id="day-view" class="card" role="tabpanel" aria-labelledby="day-tab">
+          <div class="table-wrap">
+            <table id="day-table">
             <thead>
               <tr><th>Site</th><th>Mantis</th><th aria-label="Chọn Mantis"></th><th>Số giờ</th><th>Status</th><th>M/D ngày / Tổng M/D</th><th aria-label="Xóa"></th></tr>
             </thead>
             <tbody id="entries"></tbody>
           </table>
-        </div>
-
-        <div class="footer">
-          <div class="total" aria-live="polite">
-            <span class="total-label">Total ngày</span>
-            <strong id="day-total" class="total-value">0.00</strong>
-            <span class="total-unit">MD</span>
           </div>
-          <button id="save" class="save-button" type="button">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" width="17" height="17"><path d="M5 4h12l3 3v13H4V4h1Zm2 0v6h10V4M8 20v-7h8v7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-            Lưu
-          </button>
-        </div>
-      </section>
-      <section id="week-view" class="card" aria-label="Xem công việc theo tuần" hidden>
-        <div class="toolbar">
-          <label class="date-field">
-            <span class="field-label">Tuần bắt đầu từ thứ Hai</span>
-            <input id="work-week" type="date" aria-label="Chọn ngày trong tuần">
-          </label>
-        </div>
-        <div class="table-wrap">
-          <table id="week-table">
+        </section>
+        <section id="week-view" class="card" role="tabpanel" aria-labelledby="week-tab" hidden>
+          <div class="table-wrap">
+            <table id="week-table">
             <thead>
               <tr>
                 <th>Site</th><th>Mantis</th><th>Loại</th>
@@ -432,24 +524,11 @@
             </thead>
             <tbody id="week-entries"></tbody>
           </table>
-        </div>
-        <div class="footer">
-          <div class="total">
-            <span class="total-label">Total tuần</span>
-            <strong id="week-total" class="total-value">0.00</strong>
-            <span class="total-unit">MD</span>
           </div>
-        </div>
-      </section>
-      <section id="mantis-view" class="card" aria-label="Danh sách và chi tiết Mantis" hidden>
-        <div class="toolbar">
-          <label class="date-field">
-            <span class="field-label">Tìm Mantis</span>
-            <input id="mantis-search" type="search" placeholder="Mantis ID" aria-label="Tìm theo Mantis ID">
-          </label>
-        </div>
-        <div class="table-wrap">
-          <table id="mantis-table">
+        </section>
+        <section id="mantis-view" class="card" role="tabpanel" aria-labelledby="mantis-tab" hidden>
+          <div class="table-wrap">
+            <table id="mantis-table">
             <thead>
               <tr>
                 <th>Site</th><th>Mantis</th><th>Loại</th>
@@ -458,57 +537,101 @@
             </thead>
             <tbody id="mantis-entries"></tbody>
           </table>
-        </div>
-      </section>
-      <dialog id="site-dialog" aria-labelledby="site-dialog-title">
-        <form id="site-form" class="dialog-form">
-          <h2 id="site-dialog-title" class="dialog-heading">Thêm site</h2>
-          <label class="dialog-field">Mã site <input name="code" required maxlength="80" autocomplete="off" placeholder="Ví dụ: TIPC_KEL"></label>
-          <label class="dialog-field">Tên site (không bắt buộc) <input name="name" maxlength="160" autocomplete="off"></label>
-          <label class="dialog-field">Mô tả (không bắt buộc) <input name="description" maxlength="500" autocomplete="off"></label>
-          <div class="dialog-actions">
-            <button class="dialog-cancel" type="button" data-close-dialog>Hủy</button>
-            <button class="save-button" type="submit">Thêm site</button>
           </div>
-        </form>
-      </dialog>
-      <dialog id="mantis-dialog" aria-labelledby="mantis-dialog-title">
-        <form id="mantis-form" class="dialog-form">
-          <h2 id="mantis-dialog-title" class="dialog-heading">Thêm Mantis</h2>
-          <label class="dialog-field">Site <select name="site_id" id="new-mantis-site"></select></label>
-          <label class="dialog-field">Mantis code <input name="mantis_id" required maxlength="100" autocomplete="off" placeholder="Ví dụ: 12345"></label>
-          <label class="dialog-field">Mô tả <input name="summary" required maxlength="500" autocomplete="off"></label>
-          <label class="dialog-field">URL (không bắt buộc) <input name="url" type="url" maxlength="1000" autocomplete="url" placeholder="https://..."></label>
-          <label class="dialog-field">Loại
-            <select name="type" id="new-mantis-type"></select>
-          </label>
-          <label class="dialog-field">Priority (không bắt buộc) <input name="priority" maxlength="100" autocomplete="off"></label>
-          <label class="dialog-field">Start date (không bắt buộc) <input name="start_date" type="date"></label>
-          <label class="dialog-field">Status
-            <select name="status" id="new-mantis-status"></select>
-          </label>
-          <div class="dialog-actions">
-            <button class="dialog-cancel" type="button" data-close-dialog>Hủy</button>
-            <button class="save-button" type="submit">Thêm Mantis</button>
-          </div>
-        </form>
-      </dialog>
-      <section class="exports" aria-label="Xuất báo cáo CSV">
-        <div>
-          <p class="exports-title">Xuất báo cáo CSV</p>
-          <p class="exports-hint">Báo cáo ngày theo ngày đang chọn; báo cáo tuần theo ISO week.</p>
+        </section>
+      </main>
+      <footer class="statusbar">
+        <p id="notice" class="notice" role="status" aria-live="polite"></p>
+        <span id="dirty-status" class="dirty-status" hidden>● Chưa lưu</span>
+        <div class="status-total" data-view="day" aria-live="polite">Total ngày <strong id="day-total">0.00</strong> MD</div>
+        <div class="status-total" data-view="week" hidden>Total tuần <strong id="week-total">0.00</strong> MD</div>
+        <div class="status-total" data-view="mantis" hidden><strong id="mantis-count">0</strong> Mantis</div>
+      </footer>
+    </div>
+    <dialog id="site-dialog" class="win-dialog" aria-labelledby="site-dialog-title">
+      <form id="site-form">
+        <div class="win-titlebar">
+          <h2 id="site-dialog-title">Thêm site</h2>
+          <button class="win-close" type="button" data-close-dialog aria-label="Đóng" title="Đóng"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
         </div>
-        <div class="export-controls">
-          <button id="export-daily" class="export-button" type="button">Daily CSV</button>
-          <label class="week-field">
-            <span>Tuần</span>
-            <input id="export-week" type="date" aria-label="Chọn tuần báo cáo">
-          </label>
-          <button id="export-weekly" class="export-button" type="button">Weekly CSV</button>
+        <div class="win-body">
+          <label for="site-code">Mã site <span class="req">*</span></label>
+          <input id="site-code" name="code" required maxlength="80" autocomplete="off" placeholder="Ví dụ: TIPC_KEL">
+          <label for="site-name">Tên site</label>
+          <input id="site-name" name="name" maxlength="160" autocomplete="off">
+          <label for="site-description">Mô tả</label>
+          <input id="site-description" name="description" maxlength="500" autocomplete="off">
         </div>
-      </section>
-      <p id="notice" class="notice" role="status" aria-live="polite"></p>
-    </main>
+        <div class="win-footer">
+          <button class="win-btn win-primary" type="submit">Thêm</button>
+          <button class="win-btn" type="button" data-close-dialog>Hủy</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="mantis-edit-dialog" class="win-dialog" aria-labelledby="mantis-edit-dialog-title">
+      <form id="mantis-edit-form">
+        <div class="win-titlebar">
+          <h2 id="mantis-edit-dialog-title">Sửa Mantis</h2>
+          <button class="win-close" type="button" data-close-dialog aria-label="Đóng" title="Đóng"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="win-body">
+          <label for="edit-mantis-site">Site</label>
+          <input id="edit-mantis-site" name="site" disabled>
+          <label for="edit-mantis-code">Mantis code</label>
+          <input id="edit-mantis-code" name="mantis_id" disabled>
+          <label for="edit-mantis-summary">Mô tả <span class="req">*</span></label>
+          <input id="edit-mantis-summary" name="summary" required maxlength="500" autocomplete="off">
+          <label for="edit-mantis-url">URL</label>
+          <input id="edit-mantis-url" name="url" disabled>
+          <label for="edit-mantis-type">Loại</label>
+          <select id="edit-mantis-type" name="type"></select>
+          <label for="edit-mantis-priority">Priority</label>
+          <input id="edit-mantis-priority" name="priority" maxlength="100" autocomplete="off">
+          <label for="edit-mantis-start">Start date</label>
+          <input id="edit-mantis-start" name="start_date" disabled>
+          <label for="edit-mantis-status">Status</label>
+          <input id="edit-mantis-status" name="status" disabled>
+          <label for="edit-mantis-fixed">Ngày kết thúc</label>
+          <input id="edit-mantis-fixed" name="fixed_date" disabled>
+          <label for="edit-mantis-md">M/D tổng</label>
+          <input id="edit-mantis-md" name="md_total" disabled>
+        </div>
+        <div class="win-footer">
+          <button class="win-btn win-primary" type="submit">Lưu</button>
+          <button class="win-btn" type="button" data-close-dialog>Hủy</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="mantis-dialog" class="win-dialog" aria-labelledby="mantis-dialog-title">
+      <form id="mantis-form">
+        <div class="win-titlebar">
+          <h2 id="mantis-dialog-title">Thêm Mantis</h2>
+          <button class="win-close" type="button" data-close-dialog aria-label="Đóng" title="Đóng"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="win-body">
+          <label for="new-mantis-site">Site <span class="req">*</span></label>
+          <select name="site_id" id="new-mantis-site" required></select>
+          <label for="new-mantis-code">Mantis code <span class="req">*</span></label>
+          <input id="new-mantis-code" name="mantis_id" required maxlength="100" autocomplete="off" placeholder="Ví dụ: 12345">
+          <label for="new-mantis-summary">Mô tả <span class="req">*</span></label>
+          <input id="new-mantis-summary" name="summary" required maxlength="500" autocomplete="off">
+          <label for="new-mantis-url">URL</label>
+          <input id="new-mantis-url" name="url" type="url" maxlength="1000" autocomplete="url" placeholder="https://...">
+          <label for="new-mantis-type">Loại</label>
+          <select name="type" id="new-mantis-type"></select>
+          <label for="new-mantis-priority">Priority</label>
+          <input id="new-mantis-priority" name="priority" maxlength="100" autocomplete="off">
+          <label for="new-mantis-start">Start date</label>
+          <input id="new-mantis-start" name="start_date" type="date">
+          <label for="new-mantis-status">Status</label>
+          <select name="status" id="new-mantis-status"></select>
+        </div>
+        <div class="win-footer">
+          <button class="win-btn win-primary" type="submit">Thêm</button>
+          <button class="win-btn" type="button" data-close-dialog>Hủy</button>
+        </div>
+      </form>
+    </dialog>
 
     <script>
       const STATUS_LIST = ['New', 'In Progress', 'Resolved'];
@@ -536,13 +659,33 @@
       let sites = [];
       let activeRow = null;
       let loadToken = 0;
+      let currentView = 'day';
+      let dirty = false;
+      const VIEWS = ['day', 'week', 'mantis'];
+      const workWeekInput = document.querySelector('#work-week');
+      const dirtyEl = document.querySelector('#dirty-status');
 
-      const today = new Date();
-      dateInput.value = [
-        today.getFullYear(),
-        String(today.getMonth() + 1).padStart(2, '0'),
-        String(today.getDate()).padStart(2, '0'),
-      ].join('-');
+      function setDirty(value) {
+        dirty = value;
+        dirtyEl.hidden = !dirty;
+      }
+
+      function todayIso() {
+        const now = new Date();
+        return [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, '0'),
+          String(now.getDate()).padStart(2, '0'),
+        ].join('-');
+      }
+
+      function shiftDate(value, days) {
+        const date = new Date(`${value}T00:00:00Z`);
+        date.setUTCDate(date.getUTCDate() + days);
+        return date.toISOString().slice(0, 10);
+      }
+
+      dateInput.value = todayIso();
 
       async function api(url, options) {
         const response = await fetch(url, { ...options, redirect: 'manual' });
@@ -678,6 +821,8 @@
         row.mantisText.textContent = selected
           ? (selected.summary || `Mantis #${current}`)
           : (row.siteId ? 'Tìm hoặc chọn Mantis' : 'Chọn site trước');
+        row.mantisText.classList.toggle('copyable', Boolean(selected));
+        row.mantisText.title = selected ? 'Click để copy' : '';
         row.mantisEditButton.disabled = !row.siteId;
         row.mantisResults.replaceChildren();
         if (!row.siteId) {
@@ -724,8 +869,11 @@
             row.status = mantis.status || 'New';
             row.statusSelect.value = row.status;
             row.mantisText.textContent = button.textContent;
+            row.mantisText.classList.add('copyable');
+            row.mantisText.title = 'Click để copy';
             row.mantisPanel.hidden = true;
             updateTotal();
+            setDirty(true);
           });
           row.mantisResults.append(button);
         }
@@ -799,6 +947,7 @@
           row.options = [];
           if (row.mantisSearch) row.mantisSearch.value = '';
           row.statusSelect.value = row.status;
+          setDirty(true);
           loadMantis(row);
         });
         siteCell.append(siteSelect);
@@ -908,6 +1057,7 @@
           }
           row.hours = hours.value;
           updateTotal();
+          setDirty(true);
         });
         hoursCell.append(hours);
 
@@ -917,7 +1067,7 @@
         status.setAttribute('aria-label', 'Chọn status');
         for (const value of STATUS_LIST) status.append(option(value, value));
         status.value = row.status;
-        status.addEventListener('change', () => { row.status = status.value; });
+        status.addEventListener('change', () => { row.status = status.value; setDirty(true); });
         statusCell.append(status);
 
         mdCell.textContent = `${Number(row.mdDay).toFixed(2)} / ${Number(row.mdTotal).toFixed(2)}`;
@@ -951,6 +1101,7 @@
           for (const entry of data.entries) addRow(entry);
           if (!data.entries.length) addRow();
           totalEl.textContent = Number(data.total).toFixed(2);
+          setDirty(false);
           showNotice('');
           return true;
         } catch (error) {
@@ -1011,7 +1162,7 @@
             const tr = document.createElement('tr');
             const cells = [
               td(entry.site || ''),
-              td(entry.summary || '-'),
+              copyCell(entry.summary || '-'),
               td(mantisTypeLabel(entry.type)),
               td(entry.start_date || ''),
               td(entry.status === 'Resolved' ? (entry.fixed_date || '') : ''),
@@ -1043,7 +1194,54 @@
         return cell;
       }
 
+      function copyCell(value) {
+        const cell = td(value);
+        if (value && value !== '-') {
+          cell.classList.add('copyable');
+          cell.title = 'Click để copy';
+        }
+        return cell;
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return;
+        } catch (error) {
+          console.warn('Clipboard API không dùng được, chuyển sang cách dự phòng', error);
+        }
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        if (!ok) throw new Error('Không copy được, hãy bôi đen và nhấn Ctrl+C.');
+      }
+
+      document.addEventListener('click', async event => {
+        const element = event.target.closest('.copyable');
+        if (!element) return;
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed && element.contains(selection.anchorNode)) return;
+        const text = element.textContent.trim();
+        if (!text) return;
+        try {
+          await copyText(text);
+          element.classList.add('copied');
+          setTimeout(() => element.classList.remove('copied'), 700);
+          showNotice(`Đã copy: ${text}`, 'success');
+        } catch (error) {
+          showNotice(error.message, 'error');
+        }
+      });
+
       let mantisSearchTimer = null;
+      const mantisById = new Map();
+      let selectedMantisId = '';
 
       async function loadMantisList() {
         const query = document.querySelector('#mantis-search').value.trim();
@@ -1056,11 +1254,18 @@
         try {
           const mantises = await api(`/api/mantis?${params}`);
           tbody.replaceChildren();
+          mantisById.clear();
+          document.querySelector('#mantis-count').textContent = String(mantises.length);
           for (const mantis of mantises) {
             const tr = document.createElement('tr');
+            const id = String(mantis.id);
+            mantisById.set(id, mantis);
+            tr.dataset.id = id;
+            tr.addEventListener('click', () => selectMantis(id));
+            tr.addEventListener('dblclick', () => openEditMantis(id));
             tr.append(
               td(mantis.site_code || ''),
-              td(mantis.summary || '-'),
+              copyCell(mantis.summary || '-'),
               td(mantisTypeLabel(mantis.type)),
               td(mantis.start_date || ''),
               td(mantis.status === 'Resolved' ? (mantis.fixed_date || '') : ''),
@@ -1079,8 +1284,74 @@
             tr.append(cell);
             tbody.append(tr);
           }
+          selectMantis(selectedMantisId);
         } catch (error) {
           showNotice(error.message, 'error');
+        }
+      }
+
+      function selectMantis(id) {
+        selectedMantisId = id && mantisById.has(id) ? id : '';
+        document.querySelectorAll('#mantis-entries tr[data-id]').forEach(tr => {
+          const selected = tr.dataset.id === selectedMantisId;
+          tr.classList.toggle('selected', selected);
+          tr.setAttribute('aria-selected', String(selected));
+        });
+        document.querySelector('#edit-mantis').disabled = !selectedMantisId;
+      }
+
+      function openEditMantis(id = selectedMantisId) {
+        const mantis = mantisById.get(id);
+        if (!mantis) return;
+        selectMantis(id);
+        window.getSelection()?.removeAllRanges();
+        const form = document.querySelector('#mantis-edit-form');
+        const typeSelect = form.elements.type;
+        const typeLabel = mantisTypeLabel(mantis.type);
+        typeSelect.replaceChildren(option('', ''), ...MANTIS_TYPE_LIST.map(type => option(type, type)));
+        if (typeLabel && !MANTIS_TYPE_LIST.includes(typeLabel)) typeSelect.append(option(typeLabel, typeLabel));
+        typeSelect.value = typeLabel;
+        const set = (name, value) => { form.elements[name].value = value ?? ''; };
+        set('site', mantis.site_code);
+        set('mantis_id', mantis.mantis_id);
+        set('summary', mantis.summary);
+        set('url', mantis.url);
+        set('priority', mantis.priority);
+        set('start_date', mantis.start_date);
+        set('status', mantis.status);
+        set('fixed_date', mantis.status === 'Resolved' ? mantis.fixed_date : '');
+        set('md_total', Number(mantis.md_total || 0).toFixed(2));
+        document.querySelector('#mantis-edit-dialog-title').textContent = `Sửa Mantis ${mantis.mantis_id || ''}`.trim();
+        document.querySelector('#mantis-edit-dialog').showModal();
+        form.elements.summary.focus();
+      }
+
+      async function switchView(view, focusTab = false) {
+        if (!VIEWS.includes(view)) view = 'day';
+        currentView = view;
+        for (const name of VIEWS) {
+          const active = name === view;
+          const tab = document.querySelector(`#${name}-tab`);
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          document.querySelector(`#${name}-view`).hidden = !active;
+        }
+        document.querySelectorAll('.ribbon-panel, .status-total').forEach(element => {
+          element.hidden = element.dataset.view !== view;
+        });
+        for (const row of rows) if (row.mantisPanel) row.mantisPanel.hidden = true;
+        if (focusTab) document.querySelector(`#${view}-tab`).focus();
+        try {
+          localStorage.setItem('mantis.view', view);
+        } catch (error) {
+          console.warn('Không lưu được tab đang mở', error);
+        }
+        if (view === 'week') {
+          workWeekInput.value = mondayForDate(workWeekInput.value || dateInput.value);
+          await loadWeek();
+        } else if (view === 'mantis') {
+          await loadMantisList();
         }
       }
 
@@ -1098,7 +1369,10 @@
       async function init() {
         try {
           sites = await api('/api/sites');
-          document.querySelector('#add-row').addEventListener('click', () => addRow());
+          document.querySelector('#add-row').addEventListener('click', () => {
+            addRow();
+            setDirty(true);
+          });
           const siteDialog = document.querySelector('#site-dialog');
           const mantisDialog = document.querySelector('#mantis-dialog');
           const mantisSiteSelect = document.querySelector('#new-mantis-site');
@@ -1107,11 +1381,61 @@
 
           mantisStatusSelect.replaceChildren(...STATUS_LIST.map(status => option(status, status)));
           mantisTypeSelect.replaceChildren(...MANTIS_TYPE_LIST.map(type => option(type, type)));
-          document.querySelector('#add-site').addEventListener('click', () => siteDialog.showModal());
-          document.querySelector('#add-mantis').addEventListener('click', () => {
-            refreshSiteOptions();
-            mantisStatusSelect.value = 'New';
-            mantisDialog.showModal();
+          document.querySelectorAll('[data-action="add-site"]').forEach(button => {
+            button.addEventListener('click', () => siteDialog.showModal());
+          });
+          document.querySelectorAll('[data-action="add-mantis"]').forEach(button => {
+            button.addEventListener('click', () => {
+              refreshSiteOptions();
+              mantisStatusSelect.value = 'New';
+              mantisDialog.showModal();
+            });
+          });
+          document.querySelector('#edit-mantis').addEventListener('click', () => openEditMantis());
+          document.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' || currentView !== 'mantis' || !selectedMantisId) return;
+            if (document.querySelector('dialog[open]')) return;
+            if (event.target.closest?.('input, select, textarea, button, a')) return;
+            event.preventDefault();
+            openEditMantis();
+          });
+          document.querySelector('#mantis-edit-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const submit = form.querySelector('[type="submit"]');
+            const id = selectedMantisId;
+            if (!id) return;
+            const payload = {
+              summary: form.elements.summary.value.trim(),
+              type: form.elements.type.value || null,
+              priority: form.elements.priority.value.trim() || null,
+            };
+            if (!payload.summary) {
+              showNotice('Mô tả không được để trống.', 'error');
+              return;
+            }
+            submit.disabled = true;
+            try {
+              await api(`/api/mantis/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+              });
+              for (const row of rows) {
+                if (row.mantisId !== id) continue;
+                if (row.mantis) Object.assign(row.mantis, payload);
+                row.options = row.options.map(item => (String(item.id) === id ? { ...item, ...payload } : item));
+                row.mantisText.textContent = payload.summary;
+              }
+              const code = form.elements.mantis_id.value;
+              document.querySelector('#mantis-edit-dialog').close();
+              await loadMantisList();
+              showNotice(`Đã cập nhật Mantis ${code}.`, 'success');
+            } catch (error) {
+              showNotice(error.message, 'error');
+            } finally {
+              submit.disabled = false;
+            }
           });
           document.querySelectorAll('[data-close-dialog]').forEach(button => {
             button.addEventListener('click', () => button.closest('dialog').close());
@@ -1134,12 +1458,10 @@
                 }),
               });
               await refreshSites();
-              if (!activeRow) addRow();
-              activeRow.siteSelect.value = String(created.id);
-              activeRow.siteSelect.dispatchEvent(new Event('change'));
+              const code = fields.get('code').trim();
               form.reset();
               siteDialog.close();
-              showNotice('Đã thêm site.', 'success');
+              showNotice(`Đã thêm site ${code}.`, 'success');
             } catch (error) {
               showNotice(error.message, 'error');
             } finally {
@@ -1168,24 +1490,17 @@
                   status: fields.get('status'),
                 }),
               });
-              const mantis = await api(`/api/mantis/${created.id}`);
               await refreshSites();
-              if (!activeRow) addRow();
-              const row = activeRow;
-              row.siteId = String(mantis.site_id || '');
-              row.mantisId = String(mantis.id);
-              row.mantis = mantis;
-              row.status = mantis.status || 'New';
-              row.siteSelect.value = row.siteId;
-              row.options = [mantis];
-              updateMantisOptions(row);
-              row.statusSelect.value = row.status;
-              row.mantisText.textContent = mantis.summary || `Mantis #${mantis.id}`;
-              loadMantis(row);
+              const siteId = String(fields.get('site_id'));
+              for (const row of rows) {
+                if (row.siteId === siteId) loadMantis(row);
+              }
+              if (currentView === 'mantis') await loadMantisList();
+              const code = fields.get('mantis_id').trim();
               form.reset();
               mantisStatusSelect.value = 'New';
               mantisDialog.close();
-              showNotice('Đã thêm Mantis và chọn vào dòng hiện tại.', 'success');
+              showNotice(`Đã thêm Mantis ${code}.`, 'success');
             } catch (error) {
               showNotice(error.message, 'error');
             } finally {
@@ -1194,55 +1509,57 @@
           });
 
           saveButton.addEventListener('click', saveDay);
-          const weekInput = document.querySelector('#export-week');
-          const workWeekInput = document.querySelector('#work-week');
           workWeekInput.value = mondayForDate(dateInput.value);
-          weekInput.value = mondayForDate(dateInput.value);
+
+          const changeDay = value => {
+            dateInput.value = value;
+            dateInput.dispatchEvent(new Event('change'));
+          };
           dateInput.addEventListener('change', () => {
-            weekInput.value = mondayForDate(dateInput.value);
+            if (!dateInput.value) return;
             loadDay();
-            if (!document.querySelector('#mantis-view').hidden) loadMantisList();
+            if (currentView === 'mantis') loadMantisList();
           });
-          weekInput.addEventListener('change', () => {
-            weekInput.value = mondayForDate(weekInput.value);
-          });
+          document.querySelector('#day-prev').addEventListener('click', () => changeDay(shiftDate(dateInput.value || todayIso(), -1)));
+          document.querySelector('#day-next').addEventListener('click', () => changeDay(shiftDate(dateInput.value || todayIso(), 1)));
+          document.querySelector('#day-today').addEventListener('click', () => changeDay(todayIso()));
+
+          const changeWeek = value => {
+            workWeekInput.value = mondayForDate(value);
+            loadWeek();
+          };
+          const currentMonday = () => mondayForDate(workWeekInput.value || dateInput.value || todayIso());
           workWeekInput.addEventListener('change', loadWeek);
-          document.querySelector('#day-tab').addEventListener('click', () => {
-            document.querySelector('#day-view').hidden = false;
-            document.querySelector('#week-view').hidden = true;
-            document.querySelector('#mantis-view').hidden = true;
-            document.querySelector('#day-tab').classList.add('active');
-            document.querySelector('#week-tab').classList.remove('active');
-            document.querySelector('#mantis-tab').classList.remove('active');
-            document.querySelector('#day-tab').setAttribute('aria-selected', 'true');
-            document.querySelector('#week-tab').setAttribute('aria-selected', 'false');
-            document.querySelector('#mantis-tab').setAttribute('aria-selected', 'false');
+          document.querySelector('#week-prev').addEventListener('click', () => changeWeek(shiftDate(currentMonday(), -7)));
+          document.querySelector('#week-next').addEventListener('click', () => changeWeek(shiftDate(currentMonday(), 7)));
+          document.querySelector('#week-this').addEventListener('click', () => changeWeek(todayIso()));
+
+          VIEWS.forEach((view, index) => {
+            const tab = document.querySelector(`#${view}-tab`);
+            tab.addEventListener('click', () => switchView(view));
+            tab.addEventListener('keydown', event => {
+              let next = null;
+              if (event.key === 'ArrowRight') next = (index + 1) % VIEWS.length;
+              else if (event.key === 'ArrowLeft') next = (index - 1 + VIEWS.length) % VIEWS.length;
+              else if (event.key === 'Home') next = 0;
+              else if (event.key === 'End') next = VIEWS.length - 1;
+              if (next === null) return;
+              event.preventDefault();
+              switchView(VIEWS[next], true);
+            });
           });
-          document.querySelector('#week-tab').addEventListener('click', async () => {
-            document.querySelector('#day-view').hidden = true;
-            document.querySelector('#week-view').hidden = false;
-            document.querySelector('#mantis-view').hidden = true;
-            document.querySelector('#week-tab').classList.add('active');
-            document.querySelector('#day-tab').classList.remove('active');
-            document.querySelector('#mantis-tab').classList.remove('active');
-            document.querySelector('#week-tab').setAttribute('aria-selected', 'true');
-            document.querySelector('#day-tab').setAttribute('aria-selected', 'false');
-            document.querySelector('#mantis-tab').setAttribute('aria-selected', 'false');
-            workWeekInput.value = mondayForDate(workWeekInput.value || dateInput.value);
-            await loadWeek();
+
+          document.addEventListener('keydown', event => {
+            if (!(event.ctrlKey || event.metaKey) || event.altKey || String(event.key).toLowerCase() !== 's') return;
+            event.preventDefault();
+            if (document.querySelector('dialog[open]')) return;
+            if (currentView !== 'day') {
+              showNotice('Ctrl+S dùng để lưu ở tab Ngày.');
+              return;
+            }
+            if (!saveButton.disabled) saveDay();
           });
-          document.querySelector('#mantis-tab').addEventListener('click', async () => {
-            document.querySelector('#day-view').hidden = true;
-            document.querySelector('#week-view').hidden = true;
-            document.querySelector('#mantis-view').hidden = false;
-            document.querySelector('#mantis-tab').classList.add('active');
-            document.querySelector('#day-tab').classList.remove('active');
-            document.querySelector('#week-tab').classList.remove('active');
-            document.querySelector('#mantis-tab').setAttribute('aria-selected', 'true');
-            document.querySelector('#day-tab').setAttribute('aria-selected', 'false');
-            document.querySelector('#week-tab').setAttribute('aria-selected', 'false');
-            await loadMantisList();
-          });
+
           document.querySelector('#mantis-search').addEventListener('input', () => {
             clearTimeout(mantisSearchTimer);
             mantisSearchTimer = setTimeout(loadMantisList, 250);
@@ -1255,15 +1572,21 @@
             window.location.assign(`/api/export/daily?date=${encodeURIComponent(dateInput.value)}`);
           });
           document.querySelector('#export-weekly').addEventListener('click', () => {
-            if (!weekInput.value) {
+            if (!workWeekInput.value) {
               showNotice('Vui lòng chọn tuần để xuất báo cáo.', 'error');
               return;
             }
-            const monday = mondayForDate(weekInput.value);
-            const isoWeek = isoWeekForDate(monday);
+            const isoWeek = isoWeekForDate(mondayForDate(workWeekInput.value));
             window.location.assign(`/api/export/weekly?week=${encodeURIComponent(isoWeek)}`);
           });
           await loadDay();
+          let savedView = 'day';
+          try {
+            savedView = localStorage.getItem('mantis.view') || 'day';
+          } catch (error) {
+            console.warn('Không đọc được tab đã lưu', error);
+          }
+          if (savedView !== 'day') await switchView(savedView);
         } catch (error) {
           showNotice(error.message, 'error');
         }
