@@ -1,0 +1,49 @@
+# =============================================================================
+# Mantis Web - file cấu hình mẫu / example config
+#
+# VI: Chạy `npm run setup:config` để chép file này thành `wrangler.toml`,
+#     rồi sửa các giá trị có dạng <...>. KHÔNG commit `wrangler.toml` thật.
+# EN: Run `npm run setup:config` to copy this file to `wrangler.toml`,
+#     then replace every <...> value. Do NOT commit your real `wrangler.toml`.
+# =============================================================================
+
+name = "mantis-web"            # VI: tên Worker / EN: Worker name
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# --- Cách truy cập / How the site is reached --------------------------------
+# VI: Cách A (nhanh): dùng URL miễn phí https://mantis-web.<subdomain>.workers.dev
+#     -> để workers_dev = true và giữ nguyên khối [[routes]] bị comment bên dưới.
+#     Cách B (domain riêng): đặt workers_dev = false và bỏ comment [[routes]].
+# EN: Option A (quick): use the free URL https://mantis-web.<subdomain>.workers.dev
+#     -> keep workers_dev = true and leave [[routes]] below commented out.
+#     Option B (own domain): set workers_dev = false and uncomment [[routes]].
+workers_dev = true
+preview_urls = false           # VI: tắt URL preview / EN: no public preview URLs
+
+# --- Database D1 ------------------------------------------------------------
+# VI: Lấy database_id từ kết quả lệnh `npm run db:create`.
+# EN: Copy database_id from the output of `npm run db:create`.
+[[d1_databases]]
+binding = "DB"
+database_name = "mantis-db"
+database_id = "<YOUR_D1_DATABASE_ID>"
+migrations_dir = "migrations"
+
+# --- Giao diện tĩnh / Static UI ---------------------------------------------
+[assets]
+directory = "./web"
+binding = "ASSETS"
+
+# --- Biến môi trường / Environment variables --------------------------------
+# VI: Tên hiển thị ở cột "Developer" trong file Weekly CSV.
+# EN: Name shown in the "Developer" column of the Weekly CSV export.
+[vars]
+DEVELOPER = "<Your Name>"
+
+# --- Cách B: domain riêng / Option B: custom domain -------------------------
+# VI: Domain phải nằm trong tài khoản Cloudflare của bạn và chưa có bản ghi DNS trùng.
+# EN: The domain must be a zone in your Cloudflare account with no conflicting DNS record.
+# [[routes]]
+# pattern = "<mantis.your-domain.com>"
+# custom_domain = true
