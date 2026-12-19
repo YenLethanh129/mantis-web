@@ -1,4 +1,5 @@
 node_modules/
+.wrangler/
 mantis-web/.wrangler/
 mantis-web/wrangler.toml
 mantis-web/*.toml
@@ -9,3 +10,12 @@ mantis-web/*.toml
 *.log
 *.csv
 mantis-web/docs/
+
+# Cấu hình mẫu được phép commit / Example config is committed
+!mantis-web/wrangler.example.toml
+
+# Sao lưu và file tạm / Backups and temp files
+backup-*.sql
+*.bak
+*.bak-*
+.vscode/

@@ -1,13 +1,22 @@
 {
-  "name": "project",
+  "name": "mantis-web",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "private": true,
+  "description": "Mantis work log: Cloudflare Workers + D1",
+  "engines": {
+    "node": ">=22.12.0"
   },
-  "keywords": [],
-  "author": "",
+  "scripts": {
+    "setup:config": "node -e \"require('fs').copyFileSync('mantis-web/wrangler.example.toml','mantis-web/wrangler.toml',require('fs').constants.COPYFILE_EXCL)\"",
+    "login": "wrangler login",
+    "whoami": "wrangler whoami",
+    "db:create": "wrangler d1 create mantis-db",
+    "db:migrate:local": "wrangler d1 migrations apply mantis-db --local --config mantis-web/wrangler.toml",
+    "db:migrate:remote": "wrangler d1 migrations apply mantis-db --remote --config mantis-web/wrangler.toml",
+    "db:backup": "wrangler d1 export mantis-db --remote --output=backup-db.sql --config mantis-web/wrangler.toml",
+    "dev": "wrangler dev --config mantis-web/wrangler.toml",
+    "deploy": "wrangler deploy --config mantis-web/wrangler.toml"
+  },
   "license": "ISC",
   "devDependencies": {
     "wrangler": "^4.165.0"
