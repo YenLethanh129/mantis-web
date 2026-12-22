@@ -86,6 +86,7 @@ app.get('/api/mantis', async c => {
   if (q)       { where.push('(summary LIKE ? OR mantis_id LIKE ?)'); args.push(`%${q}%`, `%${q}%`); }
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
   const parsedLimit = Number(limit);
+  const showAll = limit === 'all';
   const rowLimit = Number.isInteger(parsedLimit) && parsedLimit > 0
     ? Math.min(parsedLimit, 100)
     : (q ? 50 : 5);
@@ -115,7 +116,7 @@ app.get('/api/mantis', async c => {
     FROM v_mantis_md v ${whereSql
       ? whereSql.replace('WHERE ', 'WHERE ')
       : ''}
-    ORDER BY v.update_time DESC, v.id DESC LIMIT ${rowLimit}`;
+    ORDER BY v.update_time DESC, v.id DESC ${showAll ? '' : `LIMIT ${rowLimit}`}`;
   const bindArgs = [];
   if (day) bindArgs.push(day);
   if (weekEnd) bindArgs.push(normalizedWeekStart, weekEnd);
@@ -176,10 +177,23 @@ function validateMantis(data, partial) {
   return null;
 }
 
+// Mantis ID là duy nhất trong từng site (không phân biệt hoa/thường, bỏ khoảng trắng đầu/cuối).
+async function duplicateMantis(c, siteId, mantisId, exceptId = 0) {
+  const row = await c.env.DB.prepare(
+    `SELECT m.mantis_id, m.summary, s.code AS site_code
+     FROM mantis m LEFT JOIN site s ON s.id = m.site_id
+     WHERE m.site_id=? AND LOWER(TRIM(m.mantis_id))=LOWER(?) AND m.id<>? LIMIT 1`
+  ).bind(siteId, mantisId, exceptId).first();
+  if (!row) return null;
+  return c.json({ error: `Mantis ${row.mantis_id} đã tồn tại ở site ${row.site_code}: ${row.summary}` }, 409);
+}
+
 app.post('/api/mantis', async c => {
   const data = pick(await c.req.json(), MANTIS_FIELDS);
   const err = validateMantis(data, false);
   if (err) return bad(c, err);
+  const duplicate = await duplicateMantis(c, data.site_id, data.mantis_id);
+  if (duplicate) return duplicate;
   const [sql, args] = insertSql('mantis', data);
   const r = await c.env.DB.prepare(sql).bind(...args).run();
   return c.json({ id: r.meta.last_row_id }, 201);
@@ -190,6 +204,18 @@ app.put('/api/mantis/:id', async c => {
   if (!Object.keys(data).length) return bad(c, 'nothing to update');
   const err = validateMantis(data, true);
   if (err) return bad(c, err);
+  if ('site_id' in data || 'mantis_id' in data) {
+    const id = Number(c.req.param('id'));
+    const current = await c.env.DB.prepare('SELECT site_id, mantis_id FROM mantis WHERE id=?').bind(id).first();
+    if (!current) return c.json({ error: 'Not found' }, 404);
+    const siteId = data.site_id ?? current.site_id;
+    const mantisId = data.mantis_id ?? current.mantis_id;
+    // Chỉ kiểm tra khi thật sự đổi site/ID, để bản trùng cũ vẫn sửa được các trường khác.
+    if (siteId !== current.site_id || mantisId !== current.mantis_id) {
+      const duplicate = await duplicateMantis(c, siteId, mantisId, id);
+      if (duplicate) return duplicate;
+    }
+  }
   const assignments = Object.keys(data).map(f => `${f}=?`);
   const args = Object.values(data);
   if (data.status === 'Resolved') {
@@ -201,9 +227,19 @@ app.put('/api/mantis/:id', async c => {
   return c.json({ ok: true });
 });
 
-app.delete('/api/mantis/:id', async c => {   // work_log bị xóa theo (ON DELETE CASCADE)
-  await c.env.DB.prepare('DELETE FROM mantis WHERE id=?').bind(c.req.param('id')).run();
-  return c.json({ ok: true });
+app.delete('/api/mantis/:id', async c => {   // chỉ xóa mantis chưa log giờ (MD = 0)
+  const id = c.req.param('id');
+  const db = c.env.DB;
+  const deleted = await db.prepare(
+    `DELETE FROM mantis WHERE id=?
+     AND NOT EXISTS (SELECT 1 FROM work_log w WHERE w.mantis_pk=mantis.id AND w.hours>0)
+     RETURNING id`
+  ).bind(id).first();
+  if (deleted) return c.json({ ok: true });
+  const exists = await db.prepare('SELECT 1 FROM mantis WHERE id=?').bind(id).first();
+  return exists
+    ? c.json({ error: 'Mantis đã có giờ làm nên không thể xóa.' }, 409)
+    : c.json({ error: 'Mantis không còn tồn tại.' }, 404);
 });
 
 // ---------- WORK LOG ----------

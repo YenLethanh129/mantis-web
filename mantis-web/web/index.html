@@ -168,7 +168,7 @@
       th:last-child, td:last-child { border-right: 0; }
       #day-table td:nth-child(2),
       #week-table td:nth-child(2),
-      #mantis-table td:nth-child(2) { text-align: left; }
+      #mantis-table td:nth-child(3) { text-align: left; }
       #day-table select { text-align: center; text-align-last: center; }
       #day-table .mantis-picker-button { text-align: left; }
       tbody tr:hover { background: #fcfdff; }
@@ -267,13 +267,34 @@
       #week-table th:nth-child(5), #week-table td:nth-child(5) { width: 7.5%; }
       #week-table th:nth-child(6), #week-table td:nth-child(6) { width: 7.5%; }
       #week-table th:nth-child(7), #week-table td:nth-child(7) { width: 12.5%; }
-      #mantis-table th:nth-child(1), #mantis-table td:nth-child(1) { width: 10%; }
-      #mantis-table th:nth-child(2), #mantis-table td:nth-child(2) { width: 45%; }
-      #mantis-table th:nth-child(3), #mantis-table td:nth-child(3) { width: 10%; }
-      #mantis-table th:nth-child(4), #mantis-table td:nth-child(4) { width: 7.5%; }
-      #mantis-table th:nth-child(5), #mantis-table td:nth-child(5) { width: 7.5%; }
-      #mantis-table th:nth-child(6), #mantis-table td:nth-child(6) { width: 7.5%; }
-      #mantis-table th:nth-child(7), #mantis-table td:nth-child(7) { width: 12.5%; }
+      #mantis-table th:nth-child(1), #mantis-table td:nth-child(1) { width: 9%; }
+      #mantis-table th:nth-child(2), #mantis-table td:nth-child(2) { width: 8%; }
+      #mantis-table th:nth-child(3), #mantis-table td:nth-child(3) { width: 40%; }
+      #mantis-table th:nth-child(4), #mantis-table td:nth-child(4) { width: 10%; }
+      #mantis-table th:nth-child(5), #mantis-table td:nth-child(5) { width: 8%; }
+      #mantis-table th:nth-child(6), #mantis-table td:nth-child(6) { width: 8%; }
+      #mantis-table th:nth-child(7), #mantis-table td:nth-child(7) { width: 8%; }
+      #mantis-table th:nth-child(8), #mantis-table td:nth-child(8) { width: 9%; }
+      .sort-button {
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+      }
+      .sort-button:hover { color: var(--blue); }
+      .sort-button:focus-visible { outline: 2px solid #9db4ff; outline-offset: 1px; }
+      th[aria-sort] .sort-button { color: var(--blue); }
+      th[aria-sort="ascending"] .sort-button::after { content: " ▲"; font-size: 9px; }
+      th[aria-sort="descending"] .sort-button::after { content: " ▼"; font-size: 9px; }
+      .ribbon-filters { display: grid; grid-template-columns: repeat(3, 140px); gap: 4px 6px; }
+      .ribbon-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+      .ribbon-check input { width: 14px; height: 14px; min-height: 0; margin: 0; }
+      .mobile-sort { display: none; }
 
       .save-button {
         min-width: 132px;
@@ -357,6 +378,8 @@
       }
       .win-body label { color: #2c3a52; text-align: right; }
       .win-body .req { color: #c33b45; }
+      .win-error { margin: 0 16px 12px; padding: 8px 10px; border: 1px solid #f0c2c7; border-radius: 3px; background: #fff1f1; color: #a92d3a; font-size: 13px; overflow-wrap: anywhere; }
+      .win-message { margin: 0; padding: 16px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
       .win-footer {
         display: flex;
         justify-content: flex-end;
@@ -410,6 +433,9 @@
         .mantis-controls { grid-template-columns: minmax(0, 1fr); }
         .hours-select, .status-select { max-width: none; min-width: 0; }
         #day-table td:nth-child(n), #week-table td:nth-child(n), #mantis-table td:nth-child(n) { width: auto; }
+        #mantis-table td:nth-child(-n+2) { grid-column: auto; }
+        #mantis-table td:nth-child(3) { grid-column: 1 / -1; }
+        .mobile-sort { display: block; }
       }
 
       @media (max-width: 460px) {
@@ -483,9 +509,22 @@
         <div class="ribbon-panel" data-view="mantis" role="toolbar" aria-label="Công cụ tab Mantis" hidden>
           <div class="ribbon-group">
             <div class="ribbon-group-body">
-              <label class="ribbon-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 2-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><input id="mantis-search" type="search" placeholder="Mantis ID" aria-label="Tìm theo Mantis ID"></label>
+              <label class="ribbon-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 2-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><input id="mantis-search" type="search" placeholder="Mantis ID hoặc mô tả" aria-label="Tìm theo Mantis ID hoặc mô tả"></label>
             </div>
             <div class="ribbon-group-label">Tìm Mantis</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="ribbon-group-body">
+              <div class="ribbon-filters">
+                <select id="filter-site" aria-label="Lọc theo site"></select>
+                <select id="filter-type" aria-label="Lọc theo loại"></select>
+                <select id="filter-status" aria-label="Lọc theo status"></select>
+                <label class="ribbon-check"><input id="filter-zero-md" type="checkbox"> Chỉ MD = 0</label>
+                <select id="mantis-sort" class="mobile-sort" aria-label="Sắp xếp"></select>
+                <button id="clear-filter" class="rb-btn" type="button" disabled>Xóa lọc</button>
+              </div>
+            </div>
+            <div class="ribbon-group-label">Bộ lọc</div>
           </div>
           <div class="ribbon-group">
             <div class="ribbon-group-body">
@@ -497,6 +536,7 @@
           <div class="ribbon-group">
             <div class="ribbon-group-body">
               <button id="edit-mantis" class="rb-btn rb-large" type="button" title="Sửa Mantis đang chọn (Enter / double-click)" aria-label="Sửa Mantis" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.7 5.3l4 4M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Sửa</span></button>
+              <button id="delete-mantis" class="rb-btn rb-large" type="button" title="Chỉ xóa được Mantis có MD = 0" aria-label="Xóa Mantis" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Xóa</span></button>
             </div>
             <div class="ribbon-group-label">Chỉnh sửa</div>
           </div>
@@ -529,12 +569,7 @@
         <section id="mantis-view" class="card" role="tabpanel" aria-labelledby="mantis-tab" hidden>
           <div class="table-wrap">
             <table id="mantis-table">
-            <thead>
-              <tr>
-                <th>Site</th><th>Mantis</th><th>Loại</th>
-                <th>Ngày bắt đầu</th><th>Ngày kết thúc</th><th>Status</th><th>M/D tổng</th>
-              </tr>
-            </thead>
+            <thead><tr id="mantis-head"></tr></thead>
             <tbody id="mantis-entries"></tbody>
           </table>
           </div>
@@ -602,6 +637,20 @@
         </div>
       </form>
     </dialog>
+    <dialog id="mantis-delete-dialog" class="win-dialog" aria-labelledby="mantis-delete-dialog-title" aria-describedby="mantis-delete-message">
+      <form id="mantis-delete-form">
+        <div class="win-titlebar">
+          <h2 id="mantis-delete-dialog-title">Xóa Mantis</h2>
+          <button class="win-close" type="button" data-close-dialog aria-label="Đóng" title="Đóng"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        </div>
+        <p id="mantis-delete-message" class="win-message"></p>
+        <p id="mantis-delete-error" class="win-error" role="alert" hidden></p>
+        <div class="win-footer">
+          <button class="win-btn win-primary" type="submit">Xóa</button>
+          <button class="win-btn" type="button" data-close-dialog autofocus>Hủy</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="mantis-dialog" class="win-dialog" aria-labelledby="mantis-dialog-title">
       <form id="mantis-form">
         <div class="win-titlebar">
@@ -626,6 +675,7 @@
           <label for="new-mantis-status">Status</label>
           <select name="status" id="new-mantis-status"></select>
         </div>
+        <p id="mantis-form-error" class="win-error" role="alert" hidden></p>
         <div class="win-footer">
           <button class="win-btn win-primary" type="submit">Thêm</button>
           <button class="win-btn" type="button" data-close-dialog>Hủy</button>
@@ -1239,55 +1289,157 @@
         }
       });
 
-      let mantisSearchTimer = null;
-      const mantisById = new Map();
+      let mantisList = [];               // toàn bộ mantis, mới cập nhật trước
+      const mantisById = new Map();      // chỉ các mantis đang hiển thị
       let selectedMantisId = '';
+      let mantisSort = { key: '', desc: false };
+
+      const mantisEndDate = mantis => (mantis.status === 'Resolved' ? (mantis.fixed_date || '') : '');
+      const hasZeroMd = mantis => Number(mantis.md_total || 0) === 0;
+      const compareText = (a, b) => String(a).localeCompare(String(b), 'vi', { numeric: true, sensitivity: 'base' });
+      const MANTIS_COLUMNS = [
+        { key: 'site', label: 'Site', value: mantis => mantis.site_code || '' },
+        { key: 'mantis_id', label: 'Mantis ID', value: mantis => mantis.mantis_id || '', cell: copyCell },
+        { key: 'summary', label: 'Mantis', value: mantis => mantis.summary || '-', cell: copyCell },
+        { key: 'type', label: 'Loại', value: mantis => mantisTypeLabel(mantis.type) },
+        { key: 'start_date', label: 'Ngày bắt đầu', value: mantis => mantis.start_date || '' },
+        { key: 'end_date', label: 'Ngày kết thúc', value: mantisEndDate },
+        {
+          key: 'status', label: 'Status', value: mantis => mantis.status || '',
+          compare: (a, b) => STATUS_LIST.indexOf(a) - STATUS_LIST.indexOf(b),
+        },
+        {
+          key: 'md_total', label: 'M/D tổng', value: mantis => Number(mantis.md_total || 0).toFixed(2),
+          compare: (a, b) => Number(a) - Number(b),
+        },
+      ];
+      const mantisFilter = {
+        search: document.querySelector('#mantis-search'),
+        site: document.querySelector('#filter-site'),
+        type: document.querySelector('#filter-type'),
+        status: document.querySelector('#filter-status'),
+        zeroMd: document.querySelector('#filter-zero-md'),
+      };
 
       async function loadMantisList() {
-        const query = document.querySelector('#mantis-search').value.trim();
-        const tbody = document.querySelector('#mantis-entries');
-        const params = new URLSearchParams({
-          limit: '100',
-          start: mondayForDate(dateInput.value),
-        });
-        if (query) params.set('id', query);
         try {
-          const mantises = await api(`/api/mantis?${params}`);
-          tbody.replaceChildren();
-          mantisById.clear();
-          document.querySelector('#mantis-count').textContent = String(mantises.length);
-          for (const mantis of mantises) {
-            const tr = document.createElement('tr');
-            const id = String(mantis.id);
-            mantisById.set(id, mantis);
-            tr.dataset.id = id;
-            tr.addEventListener('click', () => selectMantis(id));
-            tr.addEventListener('dblclick', () => openEditMantis(id));
-            tr.append(
-              td(mantis.site_code || ''),
-              copyCell(mantis.summary || '-'),
-              td(mantisTypeLabel(mantis.type)),
-              td(mantis.start_date || ''),
-              td(mantis.status === 'Resolved' ? (mantis.fixed_date || '') : ''),
-              td(mantis.status || ''),
-              td(Number(mantis.md_total).toFixed(2)),
-            );
-            ['Site', 'Mantis', 'Loại', 'Ngày bắt đầu', 'Ngày kết thúc', 'Status', 'M/D tổng']
-              .forEach((label, index) => { tr.children[index].dataset.label = label; });
-            tbody.append(tr);
-          }
-          if (!mantises.length) {
-            const tr = document.createElement('tr');
-            const cell = document.createElement('td');
-            cell.colSpan = 7;
-            cell.textContent = 'Không tìm thấy Mantis.';
-            tr.append(cell);
-            tbody.append(tr);
-          }
-          selectMantis(selectedMantisId);
+          mantisList = await api('/api/mantis?limit=all');
+          refreshSiteFilter();
+          renderMantisList();
         } catch (error) {
           showNotice(error.message, 'error');
         }
+      }
+
+      function refreshSiteFilter() {
+        const selected = mantisFilter.site.value;
+        const options = sites.map(site => option(site.code, String(site.id)));
+        if (mantisList.some(mantis => !mantis.site_id)) options.push(option('(Không có site)', 'none'));
+        mantisFilter.site.replaceChildren(option('Tất cả site', ''), ...options);
+        mantisFilter.site.value = selected;
+        if (mantisFilter.site.selectedIndex < 0) mantisFilter.site.value = '';
+      }
+
+      function visibleMantises() {
+        const query = mantisFilter.search.value.trim().toLowerCase();
+        const { site, type, status, zeroMd } = mantisFilter;
+        const result = mantisList.filter(mantis =>
+          (!query || `${mantis.mantis_id || ''}\n${mantis.summary || ''}`.toLowerCase().includes(query))
+          && (!site.value || String(mantis.site_id || 'none') === site.value)
+          && (!type.value || mantisTypeLabel(mantis.type) === type.value)
+          && (!status.value || mantis.status === status.value)
+          && (!zeroMd.checked || hasZeroMd(mantis)));
+        const column = MANTIS_COLUMNS.find(item => item.key === mantisSort.key);
+        if (!column) return result;
+        const compare = column.compare || compareText;
+        return result.sort((left, right) => {
+          const a = column.value(left);
+          const b = column.value(right);
+          if (!a || !b) return Number(!a) - Number(!b);   // ô trống luôn nằm cuối
+          return mantisSort.desc ? compare(b, a) : compare(a, b);
+        });
+      }
+
+      function renderMantisList() {
+        const tbody = document.querySelector('#mantis-entries');
+        const mantises = visibleMantises();
+        tbody.replaceChildren();
+        mantisById.clear();
+        for (const mantis of mantises) {
+          const tr = document.createElement('tr');
+          const id = String(mantis.id);
+          mantisById.set(id, mantis);
+          tr.dataset.id = id;
+          tr.addEventListener('click', () => selectMantis(id));
+          tr.addEventListener('dblclick', () => openEditMantis(id));
+          for (const column of MANTIS_COLUMNS) {
+            const cell = (column.cell || td)(column.value(mantis));
+            cell.dataset.label = column.label;
+            tr.append(cell);
+          }
+          tbody.append(tr);
+        }
+        if (!mantises.length) {
+          const tr = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.colSpan = MANTIS_COLUMNS.length;
+          cell.textContent = 'Không tìm thấy Mantis.';
+          tr.append(cell);
+          tbody.append(tr);
+        }
+        document.querySelector('#mantis-count').textContent = mantises.length === mantisList.length
+          ? String(mantisList.length)
+          : `${mantises.length} / ${mantisList.length}`;
+        document.querySelector('#clear-filter').disabled = !Object.values(mantisFilter)
+          .some(input => (input.type === 'checkbox' ? input.checked : input.value));
+        document.querySelectorAll('#mantis-head th').forEach(th => {
+          if (th.dataset.key !== mantisSort.key) th.removeAttribute('aria-sort');
+          else th.setAttribute('aria-sort', mantisSort.desc ? 'descending' : 'ascending');
+        });
+        document.querySelector('#mantis-sort').value = mantisSort.key
+          ? `${mantisSort.key}:${mantisSort.desc ? 'desc' : 'asc'}` : '';
+        selectMantis(selectedMantisId);
+      }
+
+      function initMantisGrid() {
+        const head = document.querySelector('#mantis-head');
+        const sortSelect = document.querySelector('#mantis-sort');
+        sortSelect.append(option('Mới cập nhật', ''));
+        for (const { key, label } of MANTIS_COLUMNS) {
+          const th = document.createElement('th');
+          const button = document.createElement('button');
+          th.dataset.key = key;
+          button.type = 'button';
+          button.className = 'sort-button';
+          button.textContent = label;
+          button.title = `Sắp xếp theo ${label}`;
+          // Bấm lần lượt: tăng dần, giảm dần, về mặc định (mới cập nhật trước)
+          button.addEventListener('click', () => {
+            if (mantisSort.key !== key) mantisSort = { key, desc: false };
+            else if (!mantisSort.desc) mantisSort = { key, desc: true };
+            else mantisSort = { key: '', desc: false };
+            renderMantisList();
+          });
+          th.append(button);
+          head.append(th);
+          sortSelect.append(option(`${label} ▲`, `${key}:asc`), option(`${label} ▼`, `${key}:desc`));
+        }
+        sortSelect.addEventListener('change', () => {
+          const [key, direction] = sortSelect.value.split(':');
+          mantisSort = { key, desc: direction === 'desc' };
+          renderMantisList();
+        });
+        mantisFilter.site.append(option('Tất cả site', ''));
+        mantisFilter.type.append(option('Tất cả loại', ''), ...MANTIS_TYPE_LIST.map(type => option(type, type)));
+        mantisFilter.status.append(option('Tất cả status', ''), ...STATUS_LIST.map(status => option(status, status)));
+        for (const input of Object.values(mantisFilter)) input.addEventListener('input', renderMantisList);
+        document.querySelector('#clear-filter').addEventListener('click', () => {
+          for (const input of Object.values(mantisFilter)) {
+            if (input.type === 'checkbox') input.checked = false;
+            else input.value = '';
+          }
+          renderMantisList();
+        });
       }
 
       function selectMantis(id) {
@@ -1298,6 +1450,22 @@
           tr.setAttribute('aria-selected', String(selected));
         });
         document.querySelector('#edit-mantis').disabled = !selectedMantisId;
+        document.querySelector('#delete-mantis').disabled = !selectedMantisId || !hasZeroMd(mantisById.get(selectedMantisId));
+      }
+
+      function showDialogError(selector, message = '') {
+        const element = document.querySelector(selector);
+        element.textContent = message;
+        element.hidden = !message;
+      }
+
+      function openDeleteMantis() {
+        const mantis = mantisById.get(selectedMantisId);
+        if (!mantis) return;
+        document.querySelector('#mantis-delete-message').textContent =
+          `Xóa Mantis ${mantis.mantis_id || ''} (${mantis.site_code || 'không có site'}): ${mantis.summary}? Thao tác này không thể hoàn tác.`;
+        showDialogError('#mantis-delete-error');
+        document.querySelector('#mantis-delete-dialog').showModal();
       }
 
       function openEditMantis(id = selectedMantisId) {
@@ -1379,6 +1547,7 @@
           const mantisStatusSelect = document.querySelector('#new-mantis-status');
           const mantisTypeSelect = document.querySelector('#new-mantis-type');
 
+          initMantisGrid();
           mantisStatusSelect.replaceChildren(...STATUS_LIST.map(status => option(status, status)));
           mantisTypeSelect.replaceChildren(...MANTIS_TYPE_LIST.map(type => option(type, type)));
           document.querySelectorAll('[data-action="add-site"]').forEach(button => {
@@ -1388,10 +1557,43 @@
             button.addEventListener('click', () => {
               refreshSiteOptions();
               mantisStatusSelect.value = 'New';
+              showDialogError('#mantis-form-error');
               mantisDialog.showModal();
             });
           });
           document.querySelector('#edit-mantis').addEventListener('click', () => openEditMantis());
+          document.querySelector('#delete-mantis').addEventListener('click', openDeleteMantis);
+          document.querySelector('#mantis-delete-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            const submit = event.currentTarget.querySelector('[type="submit"]');
+            const id = selectedMantisId;
+            const code = mantisById.get(id)?.mantis_id || '';
+            if (!id) return;
+            submit.disabled = true;
+            showDialogError('#mantis-delete-error');
+            try {
+              await api(`/api/mantis/${id}`, { method: 'DELETE' });
+              // Dòng giờ chưa lưu ở tab Ngày không được giữ mantis đã xóa
+              for (const row of rows) {
+                const wasSelected = row.mantisId === id;
+                if (wasSelected) {
+                  row.mantisId = '';
+                  row.mantis = null;
+                }
+                const options = row.options.filter(item => String(item.id) !== id);
+                if (!wasSelected && options.length === row.options.length) continue;
+                row.options = options;
+                updateMantisOptions(row);
+              }
+              document.querySelector('#mantis-delete-dialog').close();
+              await loadMantisList();
+              showNotice(`Đã xóa Mantis ${code}.`, 'success');
+            } catch (error) {
+              showDialogError('#mantis-delete-error', error.message);
+            } finally {
+              submit.disabled = false;
+            }
+          });
           document.addEventListener('keydown', event => {
             if (event.key !== 'Enter' || currentView !== 'mantis' || !selectedMantisId) return;
             if (document.querySelector('dialog[open]')) return;
@@ -1475,6 +1677,7 @@
             const submit = form.querySelector('[type="submit"]');
             const fields = new FormData(form);
             submit.disabled = true;
+            showDialogError('#mantis-form-error');
             try {
               const created = await api('/api/mantis', {
                 method: 'POST',
@@ -1500,9 +1703,10 @@
               form.reset();
               mantisStatusSelect.value = 'New';
               mantisDialog.close();
-              showNotice(`Đã thêm Mantis ${code}.`, 'success');
+              const hidden = currentView === 'mantis' && !mantisById.has(String(created.id));
+              showNotice(`Đã thêm Mantis ${code}${hidden ? ' (đang bị ẩn bởi bộ lọc)' : ''}.`, 'success');
             } catch (error) {
-              showNotice(error.message, 'error');
+              showDialogError('#mantis-form-error', error.message);
             } finally {
               submit.disabled = false;
             }
@@ -1518,7 +1722,6 @@
           dateInput.addEventListener('change', () => {
             if (!dateInput.value) return;
             loadDay();
-            if (currentView === 'mantis') loadMantisList();
           });
           document.querySelector('#day-prev').addEventListener('click', () => changeDay(shiftDate(dateInput.value || todayIso(), -1)));
           document.querySelector('#day-next').addEventListener('click', () => changeDay(shiftDate(dateInput.value || todayIso(), 1)));
@@ -1560,10 +1763,6 @@
             if (!saveButton.disabled) saveDay();
           });
 
-          document.querySelector('#mantis-search').addEventListener('input', () => {
-            clearTimeout(mantisSearchTimer);
-            mantisSearchTimer = setTimeout(loadMantisList, 250);
-          });
           document.querySelector('#export-daily').addEventListener('click', () => {
             if (!dateInput.value) {
               showNotice('Vui lòng chọn ngày để xuất báo cáo.', 'error');
