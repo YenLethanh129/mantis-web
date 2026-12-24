@@ -235,6 +235,7 @@
       .mantis-result:hover { background: #f5f7ff; }
       #mantis-entries tr[data-id] { cursor: default; }
       #mantis-entries tr.selected, #mantis-entries tr.selected:hover { background: #e3eaff; box-shadow: inset 3px 0 0 var(--blue); }
+      #mantis-entries tr[data-id] { scroll-margin-top: 48px; outline: none; }
       .copyable { cursor: pointer; border-radius: 2px; transition: background-color .2s; }
       .copyable:hover { color: var(--blue); text-decoration: underline dotted; text-underline-offset: 3px; }
       .copyable.copied { background-color: #dff3e6; }
@@ -380,6 +381,9 @@
       .win-body .req { color: #c33b45; }
       .win-error { margin: 0 16px 12px; padding: 8px 10px; border: 1px solid #f0c2c7; border-radius: 3px; background: #fff1f1; color: #a92d3a; font-size: 13px; overflow-wrap: anywhere; }
       .win-message { margin: 0; padding: 16px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+      .shortcut-list { display: grid; grid-template-columns: auto 1fr auto; gap: 7px 16px; align-items: baseline; padding: 14px 16px; font-size: 13px; }
+      .shortcut-list .shortcut-where { color: var(--muted); }
+      .shortcut-list kbd { justify-self: start; padding: 1px 6px; border: 1px solid #c6cedb; border-radius: 3px; background: #f5f7fb; font: inherit; white-space: nowrap; }
       .win-footer {
         display: flex;
         justify-content: flex-end;
@@ -453,26 +457,26 @@
         <span class="app-subtitle">Mantis work log</span>
       </header>
       <nav class="ribbon-tabs" role="tablist" aria-label="Chế độ xem">
-        <button id="day-tab" class="ribbon-tab active" type="button" role="tab" aria-selected="true" aria-controls="day-view">Ngày</button>
-        <button id="week-tab" class="ribbon-tab" type="button" role="tab" aria-selected="false" aria-controls="week-view" tabindex="-1">Tuần</button>
-        <button id="mantis-tab" class="ribbon-tab" type="button" role="tab" aria-selected="false" aria-controls="mantis-view" tabindex="-1">Mantis</button>
+        <button id="day-tab" title="Alt+1" class="ribbon-tab active" type="button" role="tab" aria-selected="true" aria-controls="day-view">Ngày</button>
+        <button id="week-tab" title="Alt+2" class="ribbon-tab" type="button" role="tab" aria-selected="false" aria-controls="week-view" tabindex="-1">Tuần</button>
+        <button id="mantis-tab" title="Alt+3" class="ribbon-tab" type="button" role="tab" aria-selected="false" aria-controls="mantis-view" tabindex="-1">Mantis</button>
       </nav>
       <div class="ribbon">
         <div class="ribbon-panel" data-view="day" role="toolbar" aria-label="Công cụ tab Ngày">
           <div class="ribbon-group">
             <div class="ribbon-group-body">
-              <button id="day-prev" class="rb-btn rb-small" type="button" title="Ngày trước" aria-label="Ngày trước"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button id="day-prev" class="rb-btn rb-small" type="button" title="Ngày trước (Alt+←)" aria-label="Ngày trước"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <input id="work-date" type="date" aria-label="Chọn ngày làm việc">
-              <button id="day-next" class="rb-btn rb-small" type="button" title="Ngày sau" aria-label="Ngày sau"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <button id="day-today" class="rb-btn rb-small" type="button">Hôm nay</button>
+              <button id="day-next" class="rb-btn rb-small" type="button" title="Ngày sau (Alt+→)" aria-label="Ngày sau"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button id="day-today" class="rb-btn rb-small" type="button" title="Về hôm nay (Alt+T)">Hôm nay</button>
             </div>
             <div class="ribbon-group-label">Ngày làm việc</div>
           </div>
           <div class="ribbon-group">
             <div class="ribbon-group-body">
-              <button id="add-site" class="rb-btn rb-large" type="button" data-action="add-site" title="Site" aria-label="Site"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V7l8-4 8 4v13M2 20h20M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 20v-3h4v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Site</span></button>
-              <button id="add-mantis" class="rb-btn rb-large" type="button" data-action="add-mantis" title="Mantis" aria-label="Mantis"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Mantis</span></button>
-              <button id="add-row" class="rb-btn rb-large" type="button" title="Dòng giờ" aria-label="Dòng giờ"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h6M18 14v6M15 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Dòng giờ</span></button>
+              <button id="add-site" class="rb-btn rb-large" type="button" data-action="add-site" title="Thêm Site (Alt+S)" aria-label="Site"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V7l8-4 8 4v13M2 20h20M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 20v-3h4v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Site</span></button>
+              <button id="add-mantis" class="rb-btn rb-large" type="button" data-action="add-mantis" title="Thêm Mantis (Alt+M)" aria-label="Mantis"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Mantis</span></button>
+              <button id="add-row" class="rb-btn rb-large" type="button" title="Thêm dòng giờ (Alt+N)" aria-label="Dòng giờ"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h6M18 14v6M15 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Dòng giờ</span></button>
             </div>
             <div class="ribbon-group-label">Thêm</div>
           </div>
@@ -484,7 +488,7 @@
           </div>
           <div class="ribbon-group">
             <div class="ribbon-group-body">
-              <button id="export-daily" class="rb-btn rb-large" type="button" title="Daily CSV" aria-label="Daily CSV"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Daily CSV</span></button>
+              <button id="export-daily" class="rb-btn rb-large" type="button" title="Xuất Daily CSV (Alt+X)" aria-label="Daily CSV"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Daily CSV</span></button>
             </div>
             <div class="ribbon-group-label">Xuất CSV</div>
           </div>
@@ -492,16 +496,16 @@
         <div class="ribbon-panel" data-view="week" role="toolbar" aria-label="Công cụ tab Tuần" hidden>
           <div class="ribbon-group">
             <div class="ribbon-group-body">
-              <button id="week-prev" class="rb-btn rb-small" type="button" title="Tuần trước" aria-label="Tuần trước"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button id="week-prev" class="rb-btn rb-small" type="button" title="Tuần trước (Alt+←)" aria-label="Tuần trước"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <input id="work-week" type="date" aria-label="Chọn ngày trong tuần">
-              <button id="week-next" class="rb-btn rb-small" type="button" title="Tuần sau" aria-label="Tuần sau"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <button id="week-this" class="rb-btn rb-small" type="button">Tuần này</button>
+              <button id="week-next" class="rb-btn rb-small" type="button" title="Tuần sau (Alt+→)" aria-label="Tuần sau"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button id="week-this" class="rb-btn rb-small" type="button" title="Về tuần này (Alt+T)">Tuần này</button>
             </div>
             <div class="ribbon-group-label">Tuần (bắt đầu thứ Hai)</div>
           </div>
           <div class="ribbon-group">
             <div class="ribbon-group-body">
-              <button id="export-weekly" class="rb-btn rb-large" type="button" title="Weekly CSV" aria-label="Weekly CSV"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Weekly CSV</span></button>
+              <button id="export-weekly" class="rb-btn rb-large" type="button" title="Xuất Weekly CSV (Alt+X)" aria-label="Weekly CSV"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Weekly CSV</span></button>
             </div>
             <div class="ribbon-group-label">Xuất CSV</div>
           </div>
@@ -509,7 +513,7 @@
         <div class="ribbon-panel" data-view="mantis" role="toolbar" aria-label="Công cụ tab Mantis" hidden>
           <div class="ribbon-group">
             <div class="ribbon-group-body">
-              <label class="ribbon-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 2-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><input id="mantis-search" type="search" placeholder="Mantis ID hoặc mô tả" aria-label="Tìm theo Mantis ID hoặc mô tả"></label>
+              <label class="ribbon-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 2-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><input id="mantis-search" type="search" title="Tìm Mantis (Ctrl+F)" placeholder="Mantis ID hoặc mô tả" aria-label="Tìm theo Mantis ID hoặc mô tả"></label>
             </div>
             <div class="ribbon-group-label">Tìm Mantis</div>
           </div>
@@ -528,15 +532,15 @@
           </div>
           <div class="ribbon-group">
             <div class="ribbon-group-body">
-              <button class="rb-btn rb-large" type="button" data-action="add-site" title="Site" aria-label="Site"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V7l8-4 8 4v13M2 20h20M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 20v-3h4v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Site</span></button>
-              <button class="rb-btn rb-large" type="button" data-action="add-mantis" title="Mantis" aria-label="Mantis"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Mantis</span></button>
+              <button class="rb-btn rb-large" type="button" data-action="add-site" title="Thêm Site (Alt+S)" aria-label="Site"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V7l8-4 8 4v13M2 20h20M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 20v-3h4v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Site</span></button>
+              <button class="rb-btn rb-large" type="button" data-action="add-mantis" title="Thêm Mantis (Alt+M)" aria-label="Mantis"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Mantis</span></button>
             </div>
             <div class="ribbon-group-label">Thêm</div>
           </div>
           <div class="ribbon-group">
             <div class="ribbon-group-body">
               <button id="edit-mantis" class="rb-btn rb-large" type="button" title="Sửa Mantis đang chọn (Enter / double-click)" aria-label="Sửa Mantis" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.7 5.3l4 4M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Sửa</span></button>
-              <button id="delete-mantis" class="rb-btn rb-large" type="button" title="Chỉ xóa được Mantis có MD = 0" aria-label="Xóa Mantis" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Xóa</span></button>
+              <button id="delete-mantis" class="rb-btn rb-large" type="button" title="Xóa Mantis đang chọn (Delete), chỉ khi MD = 0" aria-label="Xóa Mantis" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rb-label">Xóa</span></button>
             </div>
             <div class="ribbon-group-label">Chỉnh sửa</div>
           </div>
@@ -682,6 +686,16 @@
         </div>
       </form>
     </dialog>
+    <dialog id="shortcut-dialog" class="win-dialog" aria-labelledby="shortcut-dialog-title">
+      <div class="win-titlebar">
+        <h2 id="shortcut-dialog-title">Phím tắt</h2>
+        <button class="win-close" type="button" data-close-dialog aria-label="Đóng" title="Đóng"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <div id="shortcut-list" class="shortcut-list"></div>
+      <div class="win-footer">
+        <button class="win-btn win-primary" type="button" data-close-dialog autofocus>Đóng</button>
+      </div>
+    </dialog>
 
     <script>
       const STATUS_LIST = ['New', 'In Progress', 'Resolved'];
@@ -709,6 +723,7 @@
       let sites = [];
       let activeRow = null;
       let loadToken = 0;
+      let weekToken = 0;
       let currentView = 'day';
       let dirty = false;
       const VIEWS = ['day', 'week', 'mantis'];
@@ -1203,10 +1218,12 @@
         const monday = mondayForDate(weekInput.value);
         if (!monday) return;
         weekInput.value = monday;
+        const token = ++weekToken;
         const tbody = document.querySelector('#week-entries');
         const total = document.querySelector('#week-total');
         try {
           const data = await api(`/api/worklog/week?start=${encodeURIComponent(monday)}&t=${Date.now()}`);
+          if (token !== weekToken) return;
           tbody.replaceChildren();
           for (const entry of data.entries) {
             const tr = document.createElement('tr');
@@ -1234,7 +1251,7 @@
           }
           total.textContent = Number(data.total).toFixed(2);
         } catch (error) {
-          showNotice(error.message, 'error');
+          if (token === weekToken) showNotice(error.message, 'error');
         }
       }
 
@@ -1370,6 +1387,7 @@
           const id = String(mantis.id);
           mantisById.set(id, mantis);
           tr.dataset.id = id;
+          tr.tabIndex = -1;
           tr.addEventListener('click', () => selectMantis(id));
           tr.addEventListener('dblclick', () => openEditMantis(id));
           for (const column of MANTIS_COLUMNS) {
@@ -1492,6 +1510,97 @@
         document.querySelector('#mantis-edit-dialog-title').textContent = `Sửa Mantis ${mantis.mantis_id || ''}`.trim();
         document.querySelector('#mantis-edit-dialog').showModal();
         form.elements.summary.focus();
+      }
+
+      const VIEW_LABELS = { day: 'Ngày', week: 'Tuần', mantis: 'Mantis' };
+      const clickButton = selector => document.querySelector(selector).click();
+      const clickRibbon = action => clickButton(`.ribbon-panel[data-view="${currentView}"] [data-action="${action}"]`);
+
+      // code: phím vật lý, nên không phụ thuộc bộ gõ tiếng Việt. Phím không có run chỉ để hiện trong bảng F1.
+      const SHORTCUTS = [
+        { keys: 'Alt+1', code: 'Digit1', alt: true, label: 'Mở tab Ngày', views: VIEWS, run: () => switchView('day') },
+        { keys: 'Alt+2', code: 'Digit2', alt: true, label: 'Mở tab Tuần', views: VIEWS, run: () => switchView('week') },
+        { keys: 'Alt+3', code: 'Digit3', alt: true, label: 'Mở tab Mantis', views: VIEWS, run: () => switchView('mantis') },
+        { keys: 'Alt+←', code: 'ArrowLeft', alt: true, label: 'Lùi một ngày / một tuần', views: ['day', 'week'], run: () => clickButton(`#${currentView}-prev`) },
+        { keys: 'Alt+→', code: 'ArrowRight', alt: true, label: 'Tới một ngày / một tuần', views: ['day', 'week'], run: () => clickButton(`#${currentView}-next`) },
+        { keys: 'Alt+T', code: 'KeyT', alt: true, label: 'Về hôm nay / tuần này', views: ['day', 'week'], run: () => clickButton(currentView === 'day' ? '#day-today' : '#week-this') },
+        {
+          keys: 'Alt+N', code: 'KeyN', alt: true, label: 'Thêm dòng giờ', views: ['day'],
+          run: () => {
+            clickButton('#add-row');
+            activeRow.siteSelect.focus();
+          },
+        },
+        { keys: 'Alt+M', code: 'KeyM', alt: true, label: 'Thêm Mantis', views: ['day', 'mantis'], run: () => clickRibbon('add-mantis') },
+        { keys: 'Alt+S', code: 'KeyS', alt: true, label: 'Thêm Site', views: ['day', 'mantis'], run: () => clickRibbon('add-site') },
+        { keys: 'Alt+X', code: 'KeyX', alt: true, label: 'Xuất CSV của tab đang mở', views: ['day', 'week'], run: () => clickButton(currentView === 'day' ? '#export-daily' : '#export-weekly') },
+        { keys: 'Ctrl+S', label: 'Lưu', views: ['day'] },
+        {
+          keys: 'Ctrl+F', code: 'KeyF', ctrl: true, label: 'Tìm Mantis', views: ['mantis'],
+          run: () => {
+            mantisFilter.search.focus();
+            mantisFilter.search.select();
+          },
+        },
+        { keys: '↑', code: 'ArrowUp', label: 'Chọn dòng trên', views: ['mantis'], notTyping: true, repeat: true, run: () => moveMantisSelection(-1) },
+        { keys: '↓', code: 'ArrowDown', label: 'Chọn dòng dưới', views: ['mantis'], notTyping: true, repeat: true, run: () => moveMantisSelection(1) },
+        { keys: 'Enter', label: 'Sửa Mantis đang chọn', views: ['mantis'] },
+        {
+          keys: 'Delete', code: 'Delete', label: 'Xóa Mantis đang chọn (chỉ khi MD = 0)', views: ['mantis'], notTyping: true,
+          run: () => {
+            if (!selectedMantisId) return;
+            if (hasZeroMd(mantisById.get(selectedMantisId))) openDeleteMantis();
+            else showNotice('Chỉ xóa được Mantis có MD = 0.', 'error');
+          },
+        },
+        { keys: 'F1', code: 'F1', label: 'Hiện bảng phím tắt', views: VIEWS, run: () => document.querySelector('#shortcut-dialog').showModal() },
+      ];
+
+      function moveMantisSelection(step) {
+        const items = [...document.querySelectorAll('#mantis-entries tr[data-id]')];
+        if (!items.length) return;
+        const current = items.findIndex(tr => tr.dataset.id === selectedMantisId);
+        const next = current < 0
+          ? (step > 0 ? 0 : items.length - 1)
+          : Math.min(items.length - 1, Math.max(0, current + step));
+        selectMantis(items[next].dataset.id);
+        items[next].focus({ preventScroll: true });   // để Enter sửa dòng này, không bấm lại nút vừa dùng
+        items[next].scrollIntoView({ block: 'nearest' });
+      }
+
+      function handleShortcut(event) {
+        if (event.isComposing || event.shiftKey) return;
+        const ctrl = event.ctrlKey || event.metaKey;
+        const shortcut = SHORTCUTS.find(item => item.run && item.code === event.code
+          && Boolean(item.alt) === event.altKey && Boolean(item.ctrl) === ctrl);
+        if (!shortcut) return;
+        const available = shortcut.views.includes(currentView);
+        if (!available && !shortcut.alt) return;
+        if (shortcut.notTyping && event.target.closest?.('input, select, textarea')) return;
+        const dialogOpen = Boolean(document.querySelector('dialog[open]'));
+        if (dialogOpen && shortcut.notTyping) return;
+        // Vẫn chặn phím của trình duyệt (vd Alt+← là Back) để không rời trang khi đang nhập dở
+        event.preventDefault();
+        if (dialogOpen || (event.repeat && !shortcut.repeat)) return;
+        if (!available) {
+          showNotice(`${shortcut.keys} dùng ở tab ${shortcut.views.map(view => VIEW_LABELS[view]).join(', ')}.`);
+          return;
+        }
+        shortcut.run();
+      }
+
+      function initShortcuts() {
+        document.querySelector('#shortcut-list').replaceChildren(...SHORTCUTS.flatMap(({ keys, label, views }) => {
+          const key = document.createElement('kbd');
+          const text = document.createElement('span');
+          const where = document.createElement('span');
+          key.textContent = keys;
+          text.textContent = label;
+          where.className = 'shortcut-where';
+          where.textContent = views.length === VIEWS.length ? 'Mọi tab' : views.map(view => VIEW_LABELS[view]).join(', ');
+          return [key, text, where];
+        }));
+        document.addEventListener('keydown', handleShortcut);
       }
 
       async function switchView(view, focusTab = false) {
@@ -1741,6 +1850,7 @@
             const tab = document.querySelector(`#${view}-tab`);
             tab.addEventListener('click', () => switchView(view));
             tab.addEventListener('keydown', event => {
+              if (event.altKey || event.ctrlKey || event.metaKey) return;
               let next = null;
               if (event.key === 'ArrowRight') next = (index + 1) % VIEWS.length;
               else if (event.key === 'ArrowLeft') next = (index - 1 + VIEWS.length) % VIEWS.length;
@@ -1762,6 +1872,8 @@
             }
             if (!saveButton.disabled) saveDay();
           });
+
+          initShortcuts();
 
           document.querySelector('#export-daily').addEventListener('click', () => {
             if (!dateInput.value) {

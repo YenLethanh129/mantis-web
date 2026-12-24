@@ -28,6 +28,10 @@ const SITE_FIELDS = ['code', 'name', 'description', 'is_active'];
 const pick = (body, fields) =>
   Object.fromEntries(fields.filter(f => f in body).map(f => [f, body[f] ?? null]));
 
+// Ngày kết thúc của mantis Resolved là ngày cuối cùng có giờ làm; không dùng cột mantis.fixed_date.
+const endDateSql = alias => `CASE WHEN ${alias}.status='Resolved' THEN
+      (SELECT MAX(w3.work_date) FROM work_log w3 WHERE w3.mantis_pk=${alias}.id AND w3.hours>0) END`;
+
 const roundMd = value => {
   const number = Number(value) || 0;
   return +(Math.round(number * 20) / 20).toFixed(2);
@@ -104,7 +108,7 @@ app.get('/api/mantis', async c => {
   const sql = `SELECT v.id, v.site_id, v.mantis_id, v.summary, v.url, v.type, v.priority,
     v.severity, v.expect_date, v.status,
     COALESCE(v.start_date, (SELECT MIN(w2.work_date) FROM work_log w2 WHERE w2.mantis_pk=v.id)) AS start_date,
-    v.fixed_date, v.update_time, v.site_code, v.md_total,
+    ${endDateSql('v')} AS fixed_date, v.update_time, v.site_code, v.md_total,
     ${day
       ? `ROUND(COALESCE((SELECT SUM(w.md) FROM work_log w WHERE w.mantis_pk=v.id AND w.work_date=?),0),2)`
       : `0`}
@@ -147,7 +151,7 @@ app.get('/api/mantis/:id', async c => {
     `SELECT v.id, v.site_id, v.mantis_id, v.summary, v.url, v.type, v.priority,
       v.severity, v.expect_date, v.status,
       COALESCE(v.start_date, (SELECT MIN(w2.work_date) FROM work_log w2 WHERE w2.mantis_pk=v.id)) AS start_date,
-      v.fixed_date, v.update_time, v.site_code, v.md_total,
+      ${endDateSql('v')} AS fixed_date, v.update_time, v.site_code, v.md_total,
       ROUND(COALESCE((SELECT SUM(w.md) FROM work_log w WHERE w.mantis_pk=v.id ${day ? 'AND w.work_date=?' : 'AND 0'}),0),2) AS md_day,
       ROUND(COALESCE((SELECT SUM(w.md) FROM work_log w WHERE w.mantis_pk=v.id ${end ? 'AND w.work_date BETWEEN ? AND ?' : 'AND 0'}),0),2) AS md_week
      FROM v_mantis_md v WHERE v.id=?`
@@ -218,9 +222,6 @@ app.put('/api/mantis/:id', async c => {
   }
   const assignments = Object.keys(data).map(f => `${f}=?`);
   const args = Object.values(data);
-  if (data.status === 'Resolved') {
-    assignments.push('fixed_date=date(\'now\')');
-  }
   const sql = `UPDATE mantis SET ${assignments.join(',')},
                update_time=datetime('now') WHERE id=?`;
   await c.env.DB.prepare(sql).bind(...args, c.req.param('id')).run();
@@ -298,13 +299,8 @@ app.put('/api/worklog/day/:date', async c => {
   const stmts = [db.prepare('DELETE FROM work_log WHERE work_date=?').bind(date)];
   for (const e of entries) {
     if (e.status) {
-      if (e.status === 'Resolved') {
-        stmts.push(db.prepare('UPDATE mantis SET status=?, fixed_date=date(\'now\'), update_time=datetime(\'now\') WHERE id=?')
-          .bind(e.status, e.mantis_pk));
-      } else {
-        stmts.push(db.prepare('UPDATE mantis SET status=?, update_time=datetime(\'now\') WHERE id=?')
-          .bind(e.status, e.mantis_pk));
-      }
+      stmts.push(db.prepare('UPDATE mantis SET status=?, update_time=datetime(\'now\') WHERE id=?')
+        .bind(e.status, e.mantis_pk));
     }
     if (e.hours > 0) {
       stmts.push(db.prepare('INSERT INTO work_log (mantis_pk, work_date, hours, md) VALUES (?,?,?,?)')
@@ -332,7 +328,7 @@ app.get('/api/worklog/week', async c => {
             COALESCE(m.start_date,
               (SELECT MIN(w2.work_date) FROM work_log w2 WHERE w2.mantis_pk=m.id)
             ) AS start_date,
-            m.fixed_date,
+            ${endDateSql('m')} AS fixed_date,
             ROUND(SUM(w.md), 2) AS effort_in_week,
             (SELECT ROUND(COALESCE(SUM(md),0),2) FROM work_log WHERE mantis_pk = m.id) AS actual_effort
      FROM work_log w JOIN mantis m ON m.id = w.mantis_pk
@@ -369,7 +365,7 @@ app.get('/api/export/daily', async c => {
             COALESCE(m.start_date,
               (SELECT MIN(w2.work_date) FROM work_log w2 WHERE w2.mantis_pk=m.id)
             ) AS start_date,
-            m.fixed_date, m.status, w.md
+            ${endDateSql('m')} AS fixed_date, m.status, w.md
      FROM work_log w
      JOIN mantis m ON m.id = w.mantis_pk
      LEFT JOIN site s ON s.id = m.site_id
@@ -420,7 +416,7 @@ app.get('/api/export/weekly', async c => {
             COALESCE(m.start_date,
               (SELECT MIN(w2.work_date) FROM work_log w2 WHERE w2.mantis_pk=m.id)
             ) AS start_date,
-            m.fixed_date, m.status,
+            ${endDateSql('m')} AS fixed_date, m.status,
             ROUND(SUM(w.md), 2) AS effort_in_week,
             (SELECT ROUND(COALESCE(SUM(all_logs.md),0),2)
              FROM work_log all_logs WHERE all_logs.mantis_pk=m.id) AS actual_effort
